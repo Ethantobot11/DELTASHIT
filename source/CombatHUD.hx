@@ -424,7 +424,7 @@ class CombatHUD extends CitroGroup
 
     function spawnBullet()
     {
-        var bullet = bullets.recycle(CitroSprite);
+        var bullet:CitroSprite = cast bullets.recycle(CitroSprite);
         bullet.makeGraphic(8, 8, 0xFFFFFFFF);
         bullet.x = 14 + Math.random() * 120;
         bullet.y = 14;
