@@ -74,13 +74,15 @@ class CombatHUD extends CitroSubState
         screenFlash.alpha = 0;
         screenFlash.bottom = false;
 
-        playerSprite = new Player(48, 60);
-        playerSprite.active = false;
+        playerSprite = new CitroSprite(48, 60);
+        playerSprite.loadGraphic(AssetPaths.player__t3x);
+        playerSprite.setSourceRect(0, 0, 19, 38);
         playerSprite.bottom = false;
         add(playerSprite);
 
-        enemySprite = new Enemy(268, 50, EnemyType.REGULAR);
-        enemySprite.active = false;
+        enemySprite = new CitroSprite(268, 50);
+        enemySprite.loadGraphic(AssetPaths.enemy__t3x);
+        enemySprite.setSourceRect(0, 0, 21, 40);
         enemySprite.bottom = false;
         add(enemySprite);
 
@@ -213,7 +215,13 @@ class CombatHUD extends CitroSubState
         enemyMaxHealth = enemyHealth = (enemy.type == EnemyType.BOSS) ? 20 : 10;
         enemyHealthBar.value = 100;
         spareBarGame.value = 0;
-        enemySprite.changeType(enemy.type);
+        if (enemy.type == EnemyType.BOSS) {
+            enemySprite.loadGraphic(AssetPaths.boss__t3x);
+            enemySprite.setSourceRect(0, 0, 25, 46);
+        } else {
+            enemySprite.loadGraphic(AssetPaths.enemy__t3x);
+            enemySprite.setSourceRect(0, 0, 21, 40);
+        }
 
         enemyHealthBar.x = enemySprite.x - 5;
         enemyHealthBar.y = enemySprite.y + enemySprite.height + 6;
