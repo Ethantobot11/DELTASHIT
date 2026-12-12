@@ -336,7 +336,7 @@ class CombatHUD extends CitroGroup
                 CitroTween.tweenNumber(0, 1, 0.2, {ease: CitroEase.CIRC_INOUT, onComplete: doneSpareIn, onUpdate: function(v) { spare[0].alpha = spare[1].alpha = v; }});
 
             case ITEM:
-                playerHealth = Math.min(playerHealth + 10, 20);
+                playerHealth = Std.int(Math.min(playerHealth + 10, 20));
                 updatePlayerHealth();
                 combatText.text = "You used an item. HP restored!";
                 startEnemyTurn();
