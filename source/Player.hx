@@ -6,7 +6,7 @@ import citro.CitroG;
 import haxe3ds.services.HID;
 
 class Player extends CitroAnimate {
-    static inline var SPEED:Float = 0.5;
+    static inline var SPEED:Float = 1.5;
     public var up:Bool;
     public var down:Bool;
     public var left:Bool;
@@ -62,12 +62,12 @@ class Player extends CitroAnimate {
             var newAngle:Float = 0;
             if (up) {
                 newAngle = -90;
-                if (left) newAngle -= 45; else if (right) newAngle += 45;
+                //if (left) newAngle -= 45; else if (right) newAngle += 45;
                 facing = "up";
                 newY -= SPEED;
             } else if (down) {
                 newAngle = 90;
-                if (left) newAngle += 45; else if (right) newAngle -= 45;
+                //if (left) newAngle += 45; else if (right) newAngle -= 45;
                 facing = "down";
                 newY += SPEED;
             } else if (left) {
