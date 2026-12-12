@@ -139,7 +139,6 @@ class CombatHUD extends CitroSubState
         }
 
         results = new CitroText(200 - 108, 12, "");
-        results.width = 216;
         results.alignment = CENTER;
         results.color = 0xFFFFFF00;
         results.setBorderStyle(0xFF808080, 1, SHADOW);
@@ -164,7 +163,6 @@ class CombatHUD extends CitroSubState
         for (c in choices) { c.bottom = true; c.visible = false; add(c); }
 
         combatText = new CitroText(10, 165, "");
-        combatText.width = 300;
         combatText.bottom = true;
         combatText.visible = false;
         add(combatText);
