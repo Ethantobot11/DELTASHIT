@@ -23,8 +23,8 @@ class CombatHUD extends CitroSubState
     public var outcome(default, null):Outcome;
     public var finished(default, null):Bool = false;
 
-    var playerSprite:Player;
-    var enemySprite:Enemy;
+    var playerSprite:CitroSprite;
+    var enemySprite:CitroSprite;
     var enemyHealthBar:CitroBar;
     var spareBarGame:CitroBar;
     var playerHealthCounter:CitroText;
