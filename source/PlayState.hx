@@ -73,9 +73,9 @@ class PlayState extends CitroState {
         
         combatHud = new CombatHUD();
         combatHud.bottom = false;
+        add(combatHud);
         combatHud.visible = false;
         combatHud.exists = false;
-        add(combatHud);
     }
 
     function placeEntities(entity:Dynamic) {
@@ -139,10 +139,19 @@ class PlayState extends CitroState {
         #if DISCORD_ALLOWED
         DiscordClient.changePresence("FIGHTING", null);
         #end
-        music.pause();
+        if (music != null) music.pause();
+        
         inCombat = true;
         player.active = false;
-        enemies.forEach(function(e:Dynamic) { if(e.exists) e.active = false; });
+        player.visible = false;
+        hud.visible = false;
+        enemies.forEach(function(e:Dynamic) { 
+            if(e.exists) {
+                e.active = false; 
+                e.visible = false; 
+            } 
+        });
+        
         combatHud.initCombat(health, enemy);
     }
 
@@ -188,9 +197,6 @@ class PlayState extends CitroState {
     }
 
     override public function update(delta:Int):Void {
-        //separate(player, walls , true);
-        //separate(enemies, walls, true);
-        
         if (inCombat) {
             if (!combatHud.exists) {
                 health = combatHud.playerHealth;
@@ -202,21 +208,33 @@ class PlayState extends CitroState {
                 } else if (combatHud.outcome == VICTORY) {
                     combatHud.enemy.exists = false;
                     if (combatHud.enemy.type == BOSS) {
-                        //won = true;
-                        //ending = true;
-                        music.stop();
+                        if (music != null) music.stop();
                         CitroG.switchState(new PlayState2());
                     } else {
-                        //music.resume();
+                        if (music != null) music.play();
                         inCombat = false;
                         player.active = true;
-                        enemies.forEach(function(e:Dynamic) { if(e.exists) e.active = true; });
+                        player.visible = true;
+                        hud.visible = true;
+                        enemies.forEach(function(e:Dynamic) { 
+                            if(e.exists) { 
+                                e.active = true; 
+                                e.visible = true; 
+                            } 
+                        });
                     }
                 } else {
-                    //music.resume();
+                    if (music != null) music.play();
                     inCombat = false;
                     player.active = true;
-                    enemies.forEach(function(e:Dynamic) { if(e.exists) e.active = true; });
+                    player.visible = true;
+                    hud.visible = true;
+                    enemies.forEach(function(e:Dynamic) { 
+                        if(e.exists) { 
+                            e.active = true; 
+                            e.visible = true; 
+                        } 
+                    });
                 }
             }
         } else {
