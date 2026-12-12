@@ -1,6 +1,5 @@
 package citro.state;
 
-import CrashHandler;
 import citro.object.CitroObject;
 import citro.object.CitroText;
 
@@ -14,18 +13,11 @@ class CitroState {
     };
 
     public function update(delta:Int) {
-        CrashHandler.protect(function() {
-            for (member in members) {
-                if (member != null && member.exists) {
-                    member.update();
-                }
-            }
-        }, null);
-    }
+    };
 
     public function destroy() {
         for (member in members) {
-            member.destroy();
+            if (member != null) member.destroy();
         }
         members.splice(0, members.length);
     }
