@@ -9,43 +9,50 @@ import citro.object.CitroBar;
 import citro.object.CitroGroup;
 import citro.object.CitroSprite;
 import citro.object.CitroText;
+import citro.state.CitroSubState;
 import haxe3ds.services.HID;
 import Enemy.EnemyType;
 
 enum Outcome { NONE; ESCAPE; VICTORY; SPARED; DEFEAT; }
 enum Choice { FIGHT; ACT; ITEM; SPARE; FLEE; }
 
-class CombatHUD extends CitroGroup
+class CombatHUD extends CitroSubState
 {
     public var enemy:Enemy;
     public var playerHealth(default, null):Int;
     public var outcome(default, null):Outcome;
-
-    var background:CitroSprite;
+    public var finished(default, null):Bool = false;
     var playerSprite:Player;
     var enemySprite:Enemy;
-    var spareBar:Int;
-    var enemyHealth:Int;
-    var enemyMaxHealth:Int;
     var enemyHealthBar:CitroBar;
     var spareBarGame:CitroBar;
     var playerHealthCounter:CitroText;
     var damages:Array<CitroText>;
     var spare:Array<CitroText>;
-    
-    var soul:CitroSprite;
-    var topSoul:CitroSprite; // For the tween animation from player to battle box
+    var results:CitroText;
+    var screenFlash:CitroSprite;
+
     var battleBox:CitroSprite;
+    var innerBox:CitroSprite;
+    var soul:CitroSprite;
     var bullets:CitroGroup;
+
+    var cursor:CitroSprite;
+    var choices:Map<Choice, CitroText>;
+    var selected:Choice;
     var combatText:CitroText;
+
+    var spareBar:Int;
+    var enemyHealth:Int;
+    var enemyMaxHealth:Int;
     var battleState:Int = 0;
     var turnTimer:Float = 0;
     var bulletTimer:Float = 0;
-
-    var selected:Choice;
-    var choices:Map<Choice, CitroText>;
-    var results:CitroText;
     var wait:Bool = true;
+    static inline var BOX_X:Float = 140;
+    static inline var BOX_Y:Float = 64;
+    static inline var BOX_W:Float = 120;
+    static inline var BOX_H:Float = 120;
 
     var vs_susie:CitroSound;
     var fledSound:CitroSound;
@@ -54,34 +61,24 @@ class CombatHUD extends CitroGroup
     var missSound:CitroSound;
     var selectSound:CitroSound;
     var winSound:CitroSound;
-    var combatSound:CitroSound;
     var battle:CitroSound;
-    var screenFlash:CitroSprite;
 
     public function new()
     {
-        super();
+        super(0xFF000000);
         wait = true;
-        exists = false;
-        visible = false;
-    
         screenFlash = new CitroSprite(0, 0);
         screenFlash.makeGraphic(400, 240, 0xFFFFFFFF);
         screenFlash.alpha = 0;
         screenFlash.bottom = false;
         add(screenFlash);
-    
-        background = new CitroSprite(0, 0);
-        background.makeGraphic(400, 240, 0xFF000000);
-        background.bottom = false;
-        add(background);
 
-        playerSprite = new Player(64, 46);
+        playerSprite = new Player(48, 60);
         playerSprite.active = false;
         playerSprite.bottom = false;
         add(playerSprite);
 
-        enemySprite = new Enemy(246, 46, EnemyType.REGULAR);
+        enemySprite = new Enemy(268, 50, EnemyType.REGULAR);
         enemySprite.active = false;
         enemySprite.bottom = false;
         add(enemySprite);
@@ -91,19 +88,35 @@ class CombatHUD extends CitroGroup
         playerHealthCounter.bottom = false;
         add(playerHealthCounter);
 
-        spareBarGame = new CitroBar(0, 0, 150, 20);
-        spareBarGame.min = 0;
-        spareBarGame.max = 100;
-        spareBarGame.value = 0;
-        spareBarGame.bottom = false;
-        add(spareBarGame);
-        
-        enemyHealthBar = new CitroBar(0, 0, 150, 20);
-        enemyHealthBar.min = 0;
-        enemyHealthBar.max = 100;
-        enemyHealthBar.value = 100;
+        enemyHealthBar = new CitroBar(0, 0, 110, 12);
+        enemyHealthBar.min = 0; enemyHealthBar.max = 100; enemyHealthBar.value = 100;
         enemyHealthBar.bottom = false;
         add(enemyHealthBar);
+
+        spareBarGame = new CitroBar(0, 0, 110, 12);
+        spareBarGame.min = 0; spareBarGame.max = 100; spareBarGame.value = 0;
+        spareBarGame.bottom = false;
+        add(spareBarGame);
+
+        battleBox = new CitroSprite(BOX_X, BOX_Y);
+        battleBox.makeGraphic(BOX_W, BOX_H, 0xFFFFFFFF);
+        battleBox.bottom = false;
+        add(battleBox);
+
+        innerBox = new CitroSprite(BOX_X + 4, BOX_Y + 4);
+        innerBox.makeGraphic(BOX_W - 8, BOX_H - 8, 0xFF000000);
+        innerBox.bottom = false;
+        add(innerBox);
+
+        soul = new CitroSprite(0, 0);
+        soul.loadGraphic("romfs:/assets/images/pointer.t3x");
+        soul.bottom = false;
+        soul.visible = false;
+        add(soul);
+
+        bullets = new CitroGroup();
+        bullets.bottom = false;
+        add(bullets);
 
         damages = [new CitroText(0, 0, ""), new CitroText(0, 0, "")];
         for (d in damages) {
@@ -125,7 +138,7 @@ class CombatHUD extends CitroGroup
             add(b);
         }
 
-        results = new CitroText(background.x + 2, background.y + 9, "");
+        results = new CitroText(200 - 108, 12, "");
         results.width = 216;
         results.alignment = CENTER;
         results.color = 0xFFFFFF00;
@@ -133,66 +146,37 @@ class CombatHUD extends CitroGroup
         results.visible = false;
         results.bottom = false;
         add(results);
-        
-        battleBox = new CitroSprite(10, 10);
-        battleBox.makeGraphic(144, 144, 0xFFFFFFFF);
-        battleBox.bottom = true;
-        add(battleBox);
 
-        var innerBox = new CitroSprite(14, 14);
-        innerBox.makeGraphic(136, 136, 0xFF000000);
-        innerBox.bottom = true;
-        add(innerBox);
-
-        soul = new CitroSprite(80, 80);
-        soul.loadGraphic("romfs:/assets/images/pointer.t3x");
-        soul.bottom = true;
-        soul.visible = false;
-        add(soul);
-
-        topSoul = new CitroSprite(0, 0);
-        topSoul.loadGraphic("romfs:/assets/images/pointer.t3x");
-        topSoul.bottom = false;
-        topSoul.visible = false;
-        add(topSoul);
+        cursor = new CitroSprite(0, 0);
+        cursor.loadGraphic("romfs:/assets/images/pointer.t3x");
+        cursor.bottom = true;
+        cursor.visible = false;
+        add(cursor);
 
         choices = new Map();
         var buttonX:Float = 170;
         var buttonY:Float = 20;
-        
         choices[FIGHT] = new CitroText(buttonX, buttonY, "FIGHT");
-        choices[ACT] = new CitroText(buttonX, buttonY + 30, "ACT");
-        choices[ITEM] = new CitroText(buttonX, buttonY + 60, "ITEM");
+        choices[ACT]   = new CitroText(buttonX, buttonY + 30, "ACT");
+        choices[ITEM]  = new CitroText(buttonX, buttonY + 60, "ITEM");
         choices[SPARE] = new CitroText(buttonX, buttonY + 90, "SPARE");
-        choices[FLEE] = new CitroText(buttonX, buttonY + 120, "FLEE");
-        
-        for (choice in choices) {
-            choice.bottom = true;
-            choice.visible = false;
-            add(choice);
-        }
+        choices[FLEE]  = new CitroText(buttonX, buttonY + 120, "FLEE");
+        for (c in choices) { c.bottom = true; c.visible = false; add(c); }
 
-        combatText = new CitroText(10, 160, "");
+        combatText = new CitroText(10, 165, "");
         combatText.width = 300;
         combatText.bottom = true;
         combatText.visible = false;
         add(combatText);
 
-        bullets = new CitroGroup();
-        bullets.bottom = true;
-        add(bullets);
-
-        vs_susie = CitroG.sound.load(AssetPaths.vs_susie__cwav);
-        vs_susie.looped = true;
+        vs_susie = CitroG.sound.load(AssetPaths.vs_susie__cwav); vs_susie.looped = true;
         fledSound = CitroG.sound.load(AssetPaths.fled__cwav);
         hurtSound = CitroG.sound.load(AssetPaths.hurt__cwav);
         loseSound = CitroG.sound.load(AssetPaths.LOSE__cwav);
         missSound = CitroG.sound.load(AssetPaths.miss__cwav);
         selectSound = CitroG.sound.load(AssetPaths.select__cwav);
         winSound = CitroG.sound.load(AssetPaths.win__cwav);
-        combatSound = CitroG.sound.load(AssetPaths.combat__cwav);
-        battle = CitroG.sound.load(AssetPaths.battle__cwav);
-        battle.looped = true;
+        battle = CitroG.sound.load(AssetPaths.battle__cwav); battle.looped = true;
     }
 
     public function initCombat(playerHealth:Int, enemy:Enemy)
@@ -201,81 +185,57 @@ class CombatHUD extends CitroGroup
         this.enemy = enemy;
         this.outcome = NONE;
         this.battleState = 0;
+        this.finished = false;
+        this.spareBar = 0;
         updatePlayerHealth();
+
         enemyMaxHealth = enemyHealth = (enemy.type == EnemyType.BOSS) ? 20 : 10;
         enemyHealthBar.value = 100;
         spareBarGame.value = 0;
         enemySprite.changeType(enemy.type);
-        enemyHealthBar.x = enemySprite.x - 35;
-        enemyHealthBar.y = enemySprite.y + enemySprite.height + 5;
-        
-        spareBarGame.x = enemySprite.x - 15;
-        spareBarGame.y = enemyHealthBar.y - 25;
-        
+
+        enemyHealthBar.x = enemySprite.x - 5;
+        enemyHealthBar.y = enemySprite.y + enemySprite.height + 6;
+        spareBarGame.x = enemySprite.x - 5;
+        spareBarGame.y = enemyHealthBar.y + 16;
+
         wait = true;
         results.text = "";
-        results.visible = false;
         combatText.text = "What will you do?";
-        combatText.visible = true;
-        
+
         selected = FIGHT;
-        moveSoulToChoice();
-        
-        visible = true;
-        exists = true;
-        this.alpha = 0;
-        for (member in members) {
-            member.alpha = 0;
-            member.visible = true;
-        }
-        
-        for (choice in choices) {
-            choice.visible = true;
-        }
-        
-        topSoul.visible = false;
-        soul.visible = true;
+        moveCursorToChoice();
+
+        for (m in members) { m.alpha = 0; m.visible = true; }
+        results.visible = false;
+        soul.visible = false;
+        cursor.visible = true;
+        for (c in choices) c.visible = true;
+        for (d in damages) d.visible = false;
+        for (s in spare) s.visible = false;
+        screenFlash.alpha = 0;
 
         CitroTween.tweenNumber(0, 1, 0.66, {
-            ease: CitroEase.CIRC_OUT, 
+            ease: CitroEase.CIRC_OUT,
             onComplete: finishFadeIn,
-            onUpdate: function(v:Float) {
-                this.alpha = v;
-                for (member in members) {
-                    member.alpha = v;
-                }
-            }
+            onUpdate: function(v:Float) { for (m in members) m.alpha = v; }
         });
 
-        if (enemy.type == EnemyType.REGULAR)
-            battle.play(true);
-        else if (enemy.type == EnemyType.BOSS)
-            vs_susie.play(true);
+        if (enemy.type == EnemyType.REGULAR) battle.play(true);
+        else vs_susie.play(true);
     }
 
-    function finishFadeIn()
-    {
-        wait = false;
-        selectSound.play();
-    }
+    function finishFadeIn() { wait = false; selectSound.play(); }
 
-    function updatePlayerHealth()
+    function updatePlayerHealth() { playerHealthCounter.text = playerHealth + " / 20"; }
+    override public function update(delta:Int):Void
     {
-        playerHealthCounter.text = playerHealth + " / 20";
-    }
-
-    override public function update():Bool 
-    {
-        var elapsed = CitroG.deltaTime / 1000.0;
-        
         if (!wait) {
-            if (battleState == 0) {
-                updatePlayerTurnInput();
-            } else if (battleState == 1) {
-                updateEnemyTurn(elapsed);
-            }
+            var elapsed = delta / 1000.0;
+            if (battleState == 0) updatePlayerTurnInput();
+            else updateEnemyTurn(elapsed);
         }
-        return super.update();
+        super.update(delta);
     }
 
     function updatePlayerTurnInput()
@@ -284,63 +244,52 @@ class CombatHUD extends CitroGroup
         var down = HID.keyPressed(HIDKey.DOWN);
         var fire = HID.keyPressed(HIDKey.A | HIDKey.B | HIDKey.START);
 
-        if (fire) {
-            selectSound.play();
-            makeChoice();
-        } else if (up || down) {
+        if (fire) { selectSound.play(); makeChoice(); }
+        else if (up || down) {
             selected = switch (selected) {
                 case FIGHT: if (up) FLEE else ACT;
-                case ACT: if (up) FIGHT else ITEM;
-                case ITEM: if (up) ACT else SPARE;
+                case ACT:   if (up) FIGHT else ITEM;
+                case ITEM:  if (up) ACT else SPARE;
                 case SPARE: if (up) ITEM else FLEE;
-                case FLEE: if (up) SPARE else FIGHT;
+                case FLEE:  if (up) SPARE else FIGHT;
             };
             selectSound.play();
-            moveSoulToChoice();
+            moveCursorToChoice();
         }
     }
 
-    function moveSoulToChoice()
+    function moveCursorToChoice()
     {
-        soul.x = choices[selected].x - 20;
-        soul.y = choices[selected].y + 4;
+        cursor.x = choices[selected].x - 22;
+        cursor.y = choices[selected].y + 2;
     }
 
     function makeChoice()
     {
-        soul.visible = false;
+        cursor.visible = false;
         switch (selected) {
             case FIGHT:
                 if (Math.random() < 0.85) {
                     damages[1].text = "5";
-                    CitroTween.tweenObject(enemySprite, {x: enemySprite.x + 4}, 0.1, {
-                        onComplete: function() { CitroTween.tweenObject(enemySprite, {x: enemySprite.x - 4}, 0.1); }
-                    });
                     hurtSound.play();
                     enemyHealth--;
                     enemyHealthBar.value = (enemyHealth / enemyMaxHealth) * 100;
-                } else {
-                    damages[1].text = "MISS!";
-                    missSound.play();
-                }
-                damages[1].x = enemySprite.x + 2;
-                damages[1].y = enemySprite.y + 4;
-                damages[1].alpha = 0;
-                damages[1].visible = true;
-                
-                CitroTween.tweenNumber(damages[0].y, damages[0].y - 12, 1, {ease: CitroEase.CIRC_OUT, onUpdate: function(v) { damages[0].y = damages[1].y = v; }});
-                CitroTween.tweenNumber(0, 1, 0.2, {ease: CitroEase.CIRC_INOUT, onComplete: doneDamageIn, onUpdate: function(v) { damages[0].alpha = damages[1].alpha = v; }});
+                    CitroTween.tweenObject(enemySprite, {x: enemySprite.x + 4}, 0.1, {
+                        onComplete: function() { CitroTween.tweenObject(enemySprite, {x: enemySprite.x - 4}, 0.1); }
+                    });
+                } else { damages[1].text = "MISS!"; missSound.play(); }
+                damages[1].x = enemySprite.x + 2; damages[1].y = enemySprite.y + 4;
+                damages[1].alpha = 0; damages[1].visible = true;
+                CitroTween.tweenNumber(0, 1, 0.2, {ease: CIRC_INOUT(), onComplete: doneDamageIn,
+                    onUpdate: function(v) { damages[1].alpha = v; }});
 
             case ACT:
                 spareBar++;
-                spareBarGame.value += 15;
-                spare[1].x = enemySprite.x + 2;
-                spare[1].y = enemySprite.y + 4;
-                spare[1].alpha = 0;
-                spare[1].visible = true;
-                
-                CitroTween.tweenNumber(spare[0].y, spare[0].y - 12, 1, {ease: CitroEase.CIRC_OUT, onUpdate: function(v) { spare[0].y = spare[1].y = v; }});
-                CitroTween.tweenNumber(0, 1, 0.2, {ease: CitroEase.CIRC_INOUT, onComplete: doneSpareIn, onUpdate: function(v) { spare[0].alpha = spare[1].alpha = v; }});
+                spareBarGame.value = Math.min(100, spareBarGame.value + 15);
+                spare[1].x = enemySprite.x + 2; spare[1].y = enemySprite.y + 4;
+                spare[1].alpha = 0; spare[1].visible = true;
+                CitroTween.tweenNumber(0, 1, 0.2, {ease: CIRC_INOUT(), onComplete: doneSpareIn,
+                    onUpdate: function(v) { spare[1].alpha = v; }});
 
             case ITEM:
                 playerHealth = Std.int(Math.min(playerHealth + 10, 20));
@@ -349,199 +298,122 @@ class CombatHUD extends CitroGroup
                 startEnemyTurn();
 
             case SPARE:
-                if (spareBar >= 100) {
-                    endCombat(SPARED);
-                } else {
-                    combatText.text = "The enemy is not ready to be spared.";
-                    startEnemyTurn();
-                }
+                if (spareBar >= 100) endCombat(SPARED);
+                else { combatText.text = "The enemy is not ready to be spared."; startEnemyTurn(); }
 
             case FLEE:
-                if (Math.random() < 0.50) {
-                    endCombat(ESCAPE);
-                } else {
-                    combatText.text = "Couldn't escape!";
-                    startEnemyTurn();
-                }
+                if (Math.random() < 0.50) endCombat(ESCAPE);
+                else { combatText.text = "Couldn't escape!"; startEnemyTurn(); }
         }
-        
-        if (outcome == NONE && selected != ITEM && selected != SPARE && selected != FLEE) {
-            wait = true;
-        }
+        if (outcome == NONE && (selected == FIGHT || selected == ACT)) wait = true;
     }
 
+    function CIRC_INOUT() return CitroEase.CIRC_INOUT;
     function startEnemyTurn()
     {
         if (outcome != NONE) return;
-        
-        battleState = 1;
-        turnTimer = 0;
-        bulletTimer = 0;
-        wait = true;
-        
-        for (choice in choices) {
-            choice.visible = false;
-        }
-        
-        combatText.text = "Enemy is preparing...";
-        combatText.visible = true;
+        battleState = 1; turnTimer = 0; bulletTimer = 0; wait = true;
 
-        topSoul.x = playerSprite.x + (playerSprite.width / 2) - 8;
-        topSoul.y = playerSprite.y + (playerSprite.height / 2) - 8;
-        topSoul.visible = true;
-        soul.visible = false;
-        CitroTween.tweenObject(topSoul, {y: 260}, 0.3, {
-            ease: CitroEase.CUBE_IN,
-            onComplete: function() {
-                topSoul.visible = false;
-                soul.x = 14 + (136 / 2) - 8;
-                soul.y = -20;
-                soul.visible = true;
-                CitroTween.tweenObject(soul, {y: 14 + (136 / 2) - 8}, 0.3, {
-                    ease: CitroEase.CUBE_OUT,
-                    onComplete: function() {
-                        wait = false;
-                    }
-                });
-            }
+        for (c in choices) c.visible = false;
+        cursor.visible = false;
+        combatText.text = "...";
+
+        var px = playerSprite.x + playerSprite.width / 2 - 8;
+        var py = playerSprite.y + playerSprite.height / 2 - 8;
+        soul.x = px; soul.y = py; soul.alpha = 1; soul.visible = true;
+
+        CitroTween.tweenObject(soul, {x: BOX_X + BOX_W / 2 - 8, y: BOX_Y + BOX_H / 2 - 8}, 0.3, {
+            ease: CitroEase.CUBE_OUT,
+            onComplete: function() { wait = false; }
         });
     }
 
     function updateEnemyTurn(elapsed:Float)
     {
-        turnTimer += elapsed;
-        bulletTimer += elapsed;
+        turnTimer += elapsed; bulletTimer += elapsed;
         var speed = 120.0 * elapsed;
         if (HID.keyHeld(HIDKey.UP)) soul.y -= speed;
         if (HID.keyHeld(HIDKey.DOWN)) soul.y += speed;
         if (HID.keyHeld(HIDKey.LEFT)) soul.x -= speed;
         if (HID.keyHeld(HIDKey.RIGHT)) soul.x += speed;
-        if (soul.x < 14) soul.x = 14;
-        if (soul.x > 134) soul.x = 134;
-        if (soul.y < 14) soul.y = 14;
-        if (soul.y > 134) soul.y = 134;
-        
-        if (bulletTimer > 0.25) {
-            bulletTimer = 0;
-            spawnBullet();
-        }
-        
-        for (bullet in bullets.members) {
-            if (bullet.exists) {
-                bullet.y += 100 * elapsed;
-                bullet.x += Math.sin(bullet.y * 0.1) * 60 * elapsed;
-                if (CitroG.overlaps(soul, bullet)) {
-                    bullet.exists = false;
-                    playerHit();
-                }
-                if (bullet.y > 160) {
-                    bullet.exists = false;
-                }
+
+        var minX = BOX_X + 4, maxX = BOX_X + BOX_W - 4 - 16;
+        var minY = BOX_Y + 4, maxY = BOX_Y + BOX_H - 4 - 16;
+        if (soul.x < minX) soul.x = minX; if (soul.x > maxX) soul.x = maxX;
+        if (soul.y < minY) soul.y = minY; if (soul.y > maxY) soul.y = maxY;
+
+        if (bulletTimer > 0.25) { bulletTimer = 0; spawnBullet(); }
+
+        for (b in bullets.members) {
+            if (b.exists) {
+                b.y += 100 * elapsed;
+                b.x += Math.sin(b.y * 0.1) * 60 * elapsed;
+                if (CitroG.overlaps(soul, b)) { b.exists = false; playerHit(); }
+                if (b.y > BOX_Y + BOX_H) b.exists = false;
             }
         }
-        
-        if (turnTimer >= 3.5) {
-            endEnemyTurn();
-        }
+        if (turnTimer >= 3.5) endEnemyTurn();
     }
 
     function spawnBullet()
     {
-        var bullet:CitroSprite = cast bullets.recycle(CitroSprite);
-        bullet.makeGraphic(8, 8, 0xFFFFFFFF);
-        bullet.x = 14 + Math.random() * 120;
-        bullet.y = 14;
-        bullet.exists = true;
-        bullet.visible = true;
+        var b:CitroSprite = cast bullets.recycle(CitroSprite);
+        b.makeGraphic(8, 8, 0xFFFFFFFF);
+        b.x = BOX_X + 4 + Math.random() * (BOX_W - 12);
+        b.y = BOX_Y + 4;
+        b.bottom = false;
+        b.exists = true; b.visible = true;
     }
 
     function playerHit()
     {
         hurtSound.play();
-        playerHealth--;
-        updatePlayerHealth();
-        soul.alpha = 0.5;
+        playerHealth--; updatePlayerHealth();
+        soul.alpha = 0.4;
         CitroTween.tweenObject(soul, {alpha: 1}, 0.2, {ease: CitroEase.LINEAR});
-        
-        if (playerHealth <= 0) {
-            endCombat(DEFEAT);
-        }
+        if (playerHealth <= 0) endCombat(DEFEAT);
     }
 
     function endEnemyTurn()
     {
-        battleState = 0;
-        wait = true;
-        
-        for (bullet in bullets.members) {
-            bullet.exists = false;
-        }
-        
-        CitroTween.tweenObject(soul, {y: -20}, 0.3, {
+        battleState = 0; wait = true;
+        for (b in bullets.members) b.exists = false;
+
+        var px = playerSprite.x + playerSprite.width / 2 - 8;
+        var py = playerSprite.y + playerSprite.height / 2 - 8;
+        CitroTween.tweenObject(soul, {x: px, y: py}, 0.3, {
             ease: CitroEase.CUBE_IN,
             onComplete: function() {
                 soul.visible = false;
-                topSoul.x = playerSprite.x + (playerSprite.width / 2) - 8;
-                topSoul.y = 260;
-                topSoul.visible = true;
-                CitroTween.tweenObject(topSoul, {
-                    y: playerSprite.y + (playerSprite.height / 2) - 8
-                }, 0.3, {
-                    ease: CitroEase.CUBE_OUT,
-                    onComplete: function() {
-                        topSoul.visible = false;
-                        soul.visible = true;
-                        moveSoulToChoice();
-                        combatText.text = "What will you do?";
-                        for (choice in choices) {
-                            choice.visible = true;
-                        }
-                        wait = false;
-                    }
-                });
+                for (c in choices) c.visible = true;
+                cursor.visible = true;
+                moveCursorToChoice();
+                combatText.text = "What will you do?";
+                wait = false;
             }
         });
     }
 
     function doneDamageIn()
     {
-        CitroTween.tweenNumber(1, 0, 0.66, {
-            ease: CitroEase.CIRC_INOUT,
-            startDelay: 1,
-            onComplete: doneDamageOut,
-            onUpdate: function(v) { damages[0].alpha = damages[1].alpha = v; }
-        });
+        CitroTween.tweenNumber(1, 0, 0.66, {ease: CitroEase.CIRC_INOUT, startDelay: 1,
+            onComplete: doneDamageOut, onUpdate: function(v) { damages[1].alpha = v; }});
     }
-
     function doneDamageOut()
     {
-        damages[0].visible = false;
-        damages[1].visible = false;
-        damages[0].text = "";
-        damages[1].text = "";
-
+        damages[1].visible = false; damages[1].text = "";
         if (playerHealth <= 0) endCombat(DEFEAT);
         else if (enemyHealth <= 0) endCombat(VICTORY);
         else startEnemyTurn();
     }
-
     function doneSpareIn()
     {
-        CitroTween.tweenNumber(1, 0, 0.66, {
-            ease: CitroEase.CIRC_INOUT,
-            startDelay: 1,
-            onComplete: doneSpareOut,
-            onUpdate: function(v) { spare[0].alpha = spare[1].alpha = v; }
-        });
+        CitroTween.tweenNumber(1, 0, 0.66, {ease: CitroEase.CIRC_INOUT, startDelay: 1,
+            onComplete: doneSpareOut, onUpdate: function(v) { spare[1].alpha = v; }});
     }
-
     function doneSpareOut()
     {
-        spare[0].visible = false;
-        spare[1].visible = false;
-        spare[0].text = "";
-        spare[1].text = "";
-        
+        spare[1].visible = false; spare[1].text = "";
         if (playerHealth <= 0) endCombat(DEFEAT);
         else if (enemyHealth <= 0) endCombat(VICTORY);
         else startEnemyTurn();
@@ -550,40 +422,25 @@ class CombatHUD extends CitroGroup
     function endCombat(result:Outcome)
     {
         outcome = result;
-        if (enemy.type == EnemyType.REGULAR) battle.stop();
-        else if (enemy.type == EnemyType.BOSS) vs_susie.stop();
-        soul.visible = false;
-        topSoul.visible = false;
-        
+        if (enemy.type == EnemyType.REGULAR) battle.stop(); else vs_susie.stop();
+        soul.visible = false; cursor.visible = false;
+
         switch (outcome) {
-            case DEFEAT:
-                loseSound.play();
-                results.text = "DEFEAT!";
-            case VICTORY:
-                winSound.play();
-                results.text = "VICTORY!";
-            case SPARED:
-                fledSound.play();
-                results.text = "SPARED!";
-            case ESCAPE:
-                fledSound.play();
-                results.text = "ESCAPED!";
+            case DEFEAT: loseSound.play(); results.text = "DEFEAT!";
+            case VICTORY: winSound.play(); results.text = "VICTORY!";
+            case SPARED: fledSound.play(); results.text = "SPARED!";
+            case ESCAPE: fledSound.play(); results.text = "ESCAPED!";
             default:
         }
-        
-        results.visible = true;
-        results.alpha = 0;
+        results.visible = true; results.alpha = 0;
         CitroTween.tweenObject(results, {alpha: 1}, 0.66, {ease: CitroEase.CIRC_INOUT, onComplete: doneResultsIn});
     }
 
     function doneResultsIn()
     {
-        CitroTween.tweenObject(this, {alpha: 0}, 0.66, {ease: CitroEase.CIRC_OUT, onComplete: finishFadeOut, startDelay: 1});
+        CitroTween.tweenNumber(1, 0, 0.66, {ease: CitroEase.CIRC_OUT, startDelay: 1,
+            onComplete: finishFadeOut, onUpdate: function(v) { for (m in members) m.alpha = v; }});
     }
 
-    function finishFadeOut()
-    {
-        exists = false;
-        visible = false;
-    }
+    function finishFadeOut() { finished = true; }
 }
