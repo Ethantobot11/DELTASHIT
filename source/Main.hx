@@ -31,9 +31,9 @@ class Main {
         #if DISCORD_ALLOWED
         DiscordClient.prepare();
         #end
-        // The game is laid out for a 3DS-sized screen (400x240); SDL scales
-        // that up to the TV and GamePad.
-        G2.init("DELTASHIT", 400, 240);
+        // 426x240 is 16:9 (like the TV and GamePad), so the game fills both
+        // screens at exactly 3x / 2x scale without letterboxing.
+        G2.init("DELTASHIT", 426, 240);
         G2Game.start(new MenuState());
     }
 }
