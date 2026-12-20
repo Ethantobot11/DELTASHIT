@@ -7,7 +7,7 @@ import citro.backend.CitroTween.CitroEase;
 class Coin extends CitroSprite {
     public function new(x:Float, y:Float) {
         super(x, y);
-        loadGraphic("romfs:/assets/images/coin.t3x");
+        loadGraphic("romfs:/assets/images/coin.png");
         setSourceRect(0, 0, 16, 16);
     }
 

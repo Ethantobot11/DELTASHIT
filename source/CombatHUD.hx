@@ -79,14 +79,14 @@ class CombatHUD extends CitroSubState
         screenFlash.bottom = false;
 
         playerSprite = new CitroSprite(48, 60);
-        playerSprite.loadGraphic(AssetPaths.player__t3x);
+        playerSprite.loadGraphic(AssetPaths.player__png);
         playerSprite.setSourceRect(0, 0, 19, 38);
         playerSprite.setFrame(5);
         playerSprite.bottom = false;
         add(playerSprite);
 
         enemySprite = new CitroSprite(268, 50);
-        enemySprite.loadGraphic(AssetPaths.enemy__t3x);
+        enemySprite.loadGraphic(AssetPaths.enemy__png);
         enemySprite.setSourceRect(0, 0, 21, 40);
         enemySprite.setFrame(4);
         enemySprite.bottom = false;
@@ -130,14 +130,14 @@ class CombatHUD extends CitroSubState
         add(innerBox);
 
         soul = new CitroSprite(0, 0);
-        soul.loadGraphic("romfs:/assets/images/pointer.t3x");
+        soul.loadGraphic("romfs:/assets/images/pointer.png");
         soul.scale.x = 0.6; soul.scale.y = 0.6;
         soul.bottom = false;
         soul.visible = false;
         add(soul);
 
         ghostSoul = new CitroSprite(0, 0);
-        ghostSoul.loadGraphic("romfs:/assets/images/pointer.t3x");
+        ghostSoul.loadGraphic("romfs:/assets/images/pointer.png");
         ghostSoul.scale.x = 0.6; ghostSoul.scale.y = 0.6;
         ghostSoul.color = 0x80FFFFFF;
         ghostSoul.bottom = false;
@@ -177,7 +177,7 @@ class CombatHUD extends CitroSubState
         add(results);
 
         cursor = new CitroSprite(0, 0);
-        cursor.loadGraphic("romfs:/assets/images/pointer.t3x");
+        cursor.loadGraphic("romfs:/assets/images/pointer.png");
         cursor.bottom = true;
         cursor.visible = false;
         add(cursor);
@@ -198,14 +198,14 @@ class CombatHUD extends CitroSubState
         add(combatText);
         add(screenFlash);
 
-        vs_susie = CitroG.sound.load(AssetPaths.vs_susie__cwav); vs_susie.looped = true;
-        fledSound = CitroG.sound.load(AssetPaths.fled__cwav);
-        hurtSound = CitroG.sound.load(AssetPaths.hurt__cwav);
-        loseSound = CitroG.sound.load(AssetPaths.LOSE__cwav);
-        missSound = CitroG.sound.load(AssetPaths.miss__cwav);
-        selectSound = CitroG.sound.load(AssetPaths.select__cwav);
-        winSound = CitroG.sound.load(AssetPaths.win__cwav);
-        battle = CitroG.sound.load(AssetPaths.battle__cwav); battle.looped = true;
+        vs_susie = CitroG.sound.load(AssetPaths.vs_susie__ogg); vs_susie.looped = true;
+        fledSound = CitroG.sound.load(AssetPaths.fled__wav);
+        hurtSound = CitroG.sound.load(AssetPaths.hurt__wav);
+        loseSound = CitroG.sound.load(AssetPaths.LOSE__ogg);
+        missSound = CitroG.sound.load(AssetPaths.miss__wav);
+        selectSound = CitroG.sound.load(AssetPaths.select__wav);
+        winSound = CitroG.sound.load(AssetPaths.win__wav);
+        battle = CitroG.sound.load(AssetPaths.battle__ogg); battle.looped = true;
     }
 
     function setBoxReveal(s:Float)
@@ -244,11 +244,11 @@ class CombatHUD extends CitroSubState
         spareBarGame.value = 0;
         
         if (enemy.type == EnemyType.BOSS) {
-            enemySprite.loadGraphic(AssetPaths.boss__t3x);
+            enemySprite.loadGraphic(AssetPaths.boss__png);
             enemySprite.setSourceRect(0, 0, 25, 46);
             enemySprite.setFrame(1);
         } else {
-            enemySprite.loadGraphic(AssetPaths.enemy__t3x);
+            enemySprite.loadGraphic(AssetPaths.enemy__png);
             enemySprite.setSourceRect(0, 0, 21, 40);
             enemySprite.setFrame(4);
         }

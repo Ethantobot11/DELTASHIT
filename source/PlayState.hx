@@ -37,12 +37,12 @@ class PlayState extends CitroState {
         camera.bottom = false;
         add(camera);
 
-        music = CitroG.sound.load(AssetPaths.boxing_game__cwav);
+        music = CitroG.sound.load(AssetPaths.boxing_game__ogg);
         music.looped = true;
         music.play();
 
         map = new CitroOgmo3Loader(AssetPaths.turnBasedRPG__ogmo, AssetPaths.room_001__json);
-        walls = map.loadTilemap(AssetPaths.tiles__t3x, "walls", 16);
+        walls = map.loadTilemap(AssetPaths.tiles__png, "walls", 16);
         walls.bottom = false;
         walls.camera = camera;
         camera.add(walls); 

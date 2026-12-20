@@ -1,6 +1,5 @@
 package;
 
-#if (!wiiu || !cafe)
 
 import haxe.CallStack;
 import sys.io.File;
@@ -10,12 +9,12 @@ import citro.CitroG;
 import citro.state.CitroState;
 
 class CrashHandler {
-    private static var baseDir:String = "sdmc:/DELTASHIT";
-    private static var logsDir:String = "sdmc:/DELTASHIT/logs";
-    private static var crashDir:String = "sdmc:/DELTASHIT/crash";
+    private static var baseDir:String = "fs:/vol/external01/DELTASHIT";
+    private static var logsDir:String = "fs:/vol/external01/DELTASHIT/logs";
+    private static var crashDir:String = "fs:/vol/external01/DELTASHIT/crash";
     
-    private static var logPath:String = "sdmc:/DELTASHIT/logs/haxe_session.log";
-    private static var crashPath:String = "sdmc:/DELTASHIT/crash/haxe_exception.log";
+    private static var logPath:String = "fs:/vol/external01/DELTASHIT/logs/haxe_session.log";
+    private static var crashPath:String = "fs:/vol/external01/DELTASHIT/crash/haxe_exception.log";
     
     private static var originalTrace:Dynamic;
     private static var logOutput:FileOutput = null;
@@ -27,7 +26,7 @@ class CrashHandler {
             if (!FileSystem.isDirectory(crashDir)) FileSystem.createDirectory(crashDir);
 
             logOutput = File.append(logPath, false);
-            logOutput.writeString("--- Citro Engine 3DS Haxe Session Started ---\n");
+            logOutput.writeString("--- Citro Engine Wii U Haxe Session Started ---\n");
             logOutput.flush();
         } catch (e:Dynamic) {
             trace("CRITICAL: Failed to initialize CrashHandler files: " + e);
@@ -92,5 +91,3 @@ class CrashHandler {
         }
     }
 }
-
-#end

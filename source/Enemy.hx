@@ -28,7 +28,7 @@ class Enemy extends CitroAnimate {
         this.x = x;
         this.y = y;
         this.type = type;
-        var graphic = if (type == BOSS) AssetPaths.boss__t3x else AssetPaths.enemy__t3x;
+        var graphic = if (type == BOSS) AssetPaths.boss__png else AssetPaths.enemy__png;
         var frameW = if (type == BOSS) 25 else 21;
         var frameH = if (type == BOSS) 46 else 40;
         var anims = new Map<String, Array<Int>>();
@@ -125,7 +125,7 @@ class Enemy extends CitroAnimate {
     public function changeType(newType:EnemyType) {
         if (this.type != newType) {
             this.type = newType;
-            var graphic = if (newType == BOSS) AssetPaths.boss__t3x else AssetPaths.enemy__t3x;
+            var graphic = if (newType == BOSS) AssetPaths.boss__png else AssetPaths.enemy__png;
             var frameW = if (newType == BOSS) 25 else 21;
             var frameH = if (newType == BOSS) 46 else 40;
             var anims = new Map<String, Array<Int>>();

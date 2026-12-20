@@ -1,0 +1,26 @@
+# DELTASHIT - Wii U build (G2X-WiiU + hxcpp-wiiu)
+
+-cp source
+-main Main
+
+-lib hxcpp
+-lib g2x
+
+# Wii U
+-D wiiu
+-D cafe
+-D HAXEWIIU
+
+# SDL2 backend (video/GX2, PNG loading, audio)
+-D sdl
+-D sdl_image
+-D sdl_mixer
+
+# romfs (assets are packed in the .wuhb)
+-D romfs
+
+-D HXCPP_STACK_TRACE
+-D HXCPP_STACK_LINE
+-D message.reporting=pretty
+
+-cpp export

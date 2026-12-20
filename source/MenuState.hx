@@ -22,7 +22,7 @@ class MenuState extends CitroState
         DiscordClient.changePresence("WHOA SINCE WHEN THERE A MENU AND DISCORD RPC HERE ?", null);
         #end
 
-        music = CitroG.sound.load(AssetPaths.AUDIO_STORY__cwav);
+        music = CitroG.sound.load(AssetPaths.AUDIO_STORY__ogg);
         music.looped = true;
         music.play();
 

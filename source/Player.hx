@@ -28,8 +28,8 @@ class Player extends CitroAnimate {
         anims.set("lr_walk", [4, 5, 6, 7]);
         anims.set("u_walk", [8, 9, 10, 11]);
         
-        trace("[Player] Loading graphic: " + AssetPaths.player__t3x);
-        loadFromT3XWithAnims(AssetPaths.player__t3x, 19, 38, anims);
+        trace("[Player] Loading graphic: " + AssetPaths.player__png);
+        loadFromT3XWithAnims(AssetPaths.player__png, 19, 38, anims);
         this.width = 19;
         this.height = 38;
         framerate = 2;

@@ -25,10 +25,10 @@ class HUD extends CitroGroup {
         moneyCounter.alignment = RIGHT;
         
         healthIcon = new CitroSprite(4, healthCounter.y);
-        healthIcon.loadGraphic("romfs:/assets/images/health.t3x");
+        healthIcon.loadGraphic("romfs:/assets/images/health.png");
         
         moneyIcon = new CitroSprite(400 - 12, moneyCounter.y);
-        moneyIcon.loadGraphic("romfs:/assets/images/coin.t3x");
+        moneyIcon.loadGraphic("romfs:/assets/images/coin.png");
         moneyCounter.x = moneyIcon.x - moneyCounter.width - 4;
         
         add(background);

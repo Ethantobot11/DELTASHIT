@@ -31,7 +31,7 @@ class GameOverState extends CitroState {
         add(messageText);
 
         scoreIcon = new CitroSprite(0, 0);
-        scoreIcon.loadGraphic("romfs:/assets/images/coin.t3x");
+        scoreIcon.loadGraphic("romfs:/assets/images/coin.png");
         scoreIcon.x = (320 / 2) - 12;
         scoreIcon.y = 130;
         scoreIcon.bottom = true;
