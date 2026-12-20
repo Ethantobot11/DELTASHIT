@@ -25,7 +25,7 @@
 # Broadcast boot markers and the G2X boot log on UDP 4405 (tools/udp-log.ps1)
 -D HXCPP_WIIU_UDP_LOG
 
-# Draw raw + mapped input values on the TV
--D input_debug
+# Draw raw + mapped input values on the TV (uncomment when debugging input)
+# -D input_debug
 
 -cpp export

@@ -1,6 +1,12 @@
 name: Build All Platforms
 
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release number, eg 2.20 (creates the wiiu-<version> release)'
+        required: true
+        default: '2.20'
 
 permissions:
   contents: write
@@ -83,8 +89,8 @@ jobs:
       - name: Publish The Release
         uses: softprops/action-gh-release@v2
         with:
-          name: "DevBuild ${{ needs.get-commit-hash.outputs.commit_hash }}"
-          tag_name: "devbuild-${{ needs.get-commit-hash.outputs.commit_hash }}"
+          name: "DELTASHIT Wii U ${{ github.event.inputs.version }}"
+          tag_name: "wiiu-${{ github.event.inputs.version }}"
           make_latest: true
           #prerelease: false
           files: |
