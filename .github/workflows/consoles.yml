@@ -46,6 +46,39 @@ jobs:
         with:
           haxe-version: ${{ env.HAXE_VERSION }}
 
+      # Cloned haxelibs (hxcpp, citro/g2x, ...) and the built hxcpp tools.
+      # haxelib updates them in place, so a stale cache is only slower, never wrong.
+      - name: Cache haxelib
+        uses: actions/cache@v4
+        with:
+          path: .haxelib
+          key: haxelib-${{ runner.os }}-${{ inputs.name }}-${{ hashFiles('.github/workflows/consoles.yml', 'build.hxml') }}
+          restore-keys: |
+            haxelib-${{ runner.os }}-${{ inputs.name }}-
+
+      # hxcpp's own object cache is content addressed (md5 of source + flags),
+      # so restoring objects from older commits is safe: changed files simply
+      # get a new hash and recompile. This is most of the Wii U build time.
+      - name: Cache hxcpp objects (Wii U)
+        if: inputs.name == 'Wii U'
+        uses: actions/cache@v4
+        with:
+          path: export/obj
+          key: hxcpp-obj-${{ runner.os }}-${{ hashFiles('build.hxml', 'source/**/*.hx') }}
+          restore-keys: |
+            hxcpp-obj-${{ runner.os }}-
+
+      # Same for 3DS. Only compiled objects are cached - converted assets are
+      # regenerated every run by convert_assets.py, never restored from cache.
+      - name: Cache hxcpp objects (3DS)
+        if: inputs.name == 'Nintendo 3DS'
+        uses: actions/cache@v4
+        with:
+          path: export/obj
+          key: hxcpp-obj-3ds-${{ runner.os }}-${{ hashFiles('build.hxml', 'source/**/*.hx') }}
+          restore-keys: |
+            hxcpp-obj-3ds-${{ runner.os }}-
+
       - name: Install System Dependencies (Wii U)
         if: inputs.name == 'Wii U'
         run: |
