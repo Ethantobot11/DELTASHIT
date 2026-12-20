@@ -29,8 +29,17 @@ jobs:
     container:
       image: ${{ inputs.name == 'Nintendo 3DS' && 'devkitpro/devkitarm:latest' || 'devkitpro/devkitppc:latest' }}
     steps:
-      - name: Checkout
+      - name: Checkout (3DS branch)
+        if: inputs.name == 'Nintendo 3DS'
         uses: actions/checkout@main
+        with:
+          ref: 3ds
+
+      - name: Checkout (Wii U branch)
+        if: inputs.name == 'Wii U'
+        uses: actions/checkout@main
+        with:
+          ref: wiiu
 
       - name: Setup Haxe
         uses: krdlab/setup-haxe@master
@@ -40,7 +49,7 @@ jobs:
       - name: Install System Dependencies (Wii U)
         if: inputs.name == 'Wii U'
         run: |
-          apt-get update && apt-get install -y build-essential git wget curl       
+          apt-get update && apt-get install -y build-essential git wget curl make
 
       - name: Install Console Toolchains & Dependencies
         run: |
@@ -78,17 +87,7 @@ jobs:
             rm -rf bannertool.zip bannertool_extracted makerom.zip makerom_extracted
             
           elif [ "${{ inputs.name }}" = "Wii U" ]; then
-            dkp-pacman -S --noconfirm --needed devkitppc-gcc wut wut-tools general-tools wiiu-dev
-            haxelib git hxu_wut https://github.com/Ethantobot11/HxU_WUT --quiet
-            haxelib git hxu_libnotifications https://github.com/Ethantobot11/HxU_LibNotifications --quiet
-            haxelib git hxu_libmappedmemory https://github.com/Ethantobot11/HxU_LibMappedMemory --quiet
-            haxelib git slushiutilsU https://github.com/Ethantobot11/slushiUtilsU --quiet
-            haxelib git hxu_sdl2 https://github.com/Ethantobot11/HxU_SDL2 --quiet
-            haxelib git hxu_sdl_fontcache https://github.com/Ethantobot11/HxU_SDL_FontCache --quiet
-            haxelib git hxu_jansson https://github.com/Ethantobot11/HxU_Jansson --quiet
-            haxelib git hxu_vorbis https://github.com/Ethantobot11/HxU_Vorbis --quiet
-            
-            haxelib list
+            dkp-pacman -S --noconfirm --needed devkitppc-gcc wut wut-tools general-tools wiiu-sdl2 wiiu-sdl2_image wiiu-sdl2_mixer
           fi
 
       - name: Build HXCPP Runner and Tools (3DS)
@@ -192,7 +191,7 @@ jobs:
             output/
           if-no-files-found: ignore
           
-      - name: Compile for Wii U via HxCompileU
+      - name: Compile for Wii U (G2X-WiiU + hxcpp-wiiu)
         if: inputs.name == 'Wii U'
         run: |
           export DEVKITPRO=/opt/devkitpro
@@ -200,24 +199,14 @@ jobs:
           export PATH=${DEVKITPPC}/bin:${DEVKITPRO}/tools/bin:$PATH
           mkdir -p .haxelib
           haxelib setup .haxelib
-          
-          haxelib install hxcpp --quiet
-          git clone https://github.com/Ethantobot11/HaxeWiiU.git hxCompileU_repo
-          cd hxCompileU_repo
-          haxe build.hxml
-          cp export/haxeCompileU ../haxeCompileU
-          cd ..
-          
-          haxelib remove hxcpp
-          haxelib git hxcpp https://github.com/Ethantobot11/hxcpp-wiiu --quiet
-          
-          cd .haxelib/hxcpp/git/tools/run
-          haxe compile.hxml
-          cd ../hxcpp
-          haxe compile.hxml
 
-          cd $GITHUB_WORKSPACE
-          ./haxeCompileU --compile
+          haxelib git hxcpp https://github.com/Ethantobot11/hxcpp-wiiu --quiet
+          (cd .haxelib/hxcpp/git/tools/hxcpp && haxe compile.hxml)
+
+          haxelib git g2x https://github.com/Ethantobot11/G2X-WiiU --quiet
+
+          haxe build.hxml
+          make wuhb
 
       - name: Archive and Upload Workspace for Inspection (Wii U)
         if: always() && inputs.name == 'Wii U'
