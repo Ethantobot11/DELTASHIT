@@ -54,7 +54,7 @@ jobs:
       - name: Install Console Toolchains & Dependencies
         run: |
           if [ "${{ inputs.name }}" = "Nintendo 3DS" ]; then
-            dkp-pacman -S --noconfirm --needed 3ds-dev citro3d citro2d 3ds-portlibs general-tools 3dstools
+            dkp-pacman -S --noconfirm --needed 3ds-dev citro3d citro2d 3ds-portlibs general-tools
             git clone https://github.com/PabloMK7/libcwav.git --recursive
             cd libcwav
             make install
@@ -80,7 +80,6 @@ jobs:
             unzip -q bannertool.zip -d bannertool_extracted
             cp bannertool_extracted/linux-x86_64/bannertool /opt/devkitpro/tools/bin/bannertool
             chmod +x /opt/devkitpro/tools/bin/bannertool
-            /opt/devkitpro/tools/bin/bannertool 2>&1 | head -n 2 || true
             wget -q https://github.com/3DSGuy/Project_CTR/releases/download/makerom-v0.16/makerom-linux_x86_64-v0.16.zip -O makerom.zip
             unzip -q makerom.zip -d makerom_extracted
             find makerom_extracted -type f -name "makerom" -exec cp {} /opt/devkitpro/tools/bin/ \;
