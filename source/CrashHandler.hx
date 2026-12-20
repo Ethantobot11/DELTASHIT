@@ -10,11 +10,11 @@ import g2x.G2State;
 
 class CrashHandler {
     private static var baseDir:String = "fs:/vol/external01/DELTASHIT";
-    private static var logsDir:String = "fs:/vol/external01/DELTASHIT/logs";
-    private static var crashDir:String = "fs:/vol/external01/DELTASHIT/crash";
+    private static var logsDir:String = "fs:/vol/external01/DELTASHIT/Logs";
+    private static var crashDir:String = "fs:/vol/external01/DELTASHIT/Crash";
     
-    private static var logPath:String = "fs:/vol/external01/DELTASHIT/logs/haxe_session.log";
-    private static var crashPath:String = "fs:/vol/external01/DELTASHIT/crash/haxe_exception.log";
+    private static var logPath:String = "fs:/vol/external01/DELTASHIT/Logs/haxe_session.log";
+    private static var crashPath:String = "fs:/vol/external01/DELTASHIT/Crash/haxe_exception.log";
     
     private static var originalTrace:Dynamic;
     private static var logOutput:FileOutput = null;

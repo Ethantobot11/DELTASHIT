@@ -57,7 +57,7 @@ WUHB_FLAGS += --drc-image=drc.png
 endif
 endif
 
-.PHONY: all rpx wuhb content clean
+.PHONY: all rpx wuhb content wup clean
 
 all: wuhb
 
@@ -74,6 +74,28 @@ content:
 wuhb: rpx content
 	wuhbtool $(RPX) $(WUHB) --content=$(CONTENT) $(WUHB_FLAGS)
 	@echo built ... $(WUHB)
+
+# ---- Installable WUP title (needs Java + NUSPacker) ----
+NUSPACKER  ?= java -jar C:/Java/NUSPacker/NUSPacker.jar
+TITLE_ID   ?= 0005000014D3B500
+COMMON_KEY ?= d7b00402659ba2abd2cb0db27fa2b656
+RPX_NAME   ?= app.rpx
+WUP_DIR    := $(BUILD)/wup
+WUP_OUT    := $(BUILD)/wup_out
+
+GROUP_ID   := $(shell echo $(TITLE_ID) | cut -c11-14)
+
+wup: rpx content
+	rm -rf $(WUP_DIR) $(WUP_OUT)
+	mkdir -p $(WUP_DIR)/code $(WUP_DIR)/content $(WUP_DIR)/meta
+	cp $(RPX) $(WUP_DIR)/code/$(RPX_NAME)
+	cp -r $(CONTENT)/* $(WUP_DIR)/content/
+	cp -f $(RESOURCES)/wup/*.tga $(WUP_DIR)/meta/
+	sed -e 's/@TITLE_ID@/$(TITLE_ID)/g' -e 's/@GROUP_ID@/$(GROUP_ID)/g' $(RESOURCES)/wup/meta.xml > $(WUP_DIR)/meta/meta.xml
+	sed -e 's/@TITLE_ID@/$(TITLE_ID)/g' -e 's/@GROUP_ID@/$(GROUP_ID)/g' $(RESOURCES)/wup/app.xml > $(WUP_DIR)/code/app.xml
+	sed -e 's/@GROUP_ID@/$(GROUP_ID)/g' -e 's/@RPX_NAME@/$(RPX_NAME)/g' $(RESOURCES)/wup/cos.xml > $(WUP_DIR)/code/cos.xml
+	$(NUSPACKER) -in $(WUP_DIR) -out $(WUP_OUT) -tID $(TITLE_ID) -encryptKeyWith $(COMMON_KEY)
+	@echo built ... $(WUP_OUT)
 
 clean:
 	rm -rf $(BUILD)
