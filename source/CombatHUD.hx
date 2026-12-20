@@ -1,50 +1,50 @@
 package;
 
-import citro.CitroG;
-import citro.backend.CitroColor;
-import citro.backend.CitroSound;
-import citro.backend.CitroTween.CitroEase;
-import citro.backend.CitroTween;
-import citro.object.CitroBar;
-import citro.object.CitroGroup;
-import citro.object.CitroSprite;
-import citro.object.CitroText;
-import citro.state.CitroSubState;
-import haxe3ds.services.HID;
+import g2x.G2;
+import g2x.G2Color;
+import g2x.G2Sound;
+import g2x.G2Tween.G2Ease;
+import g2x.G2Tween;
+import g2x.G2Bar;
+import g2x.G2Group;
+import g2x.G2Sprite;
+import g2x.G2Text;
+import g2x.G2SubState;
+import g2x.G2Input;
 import Enemy.EnemyType;
 
 enum Outcome { NONE; ESCAPE; VICTORY; SPARED; DEFEAT; }
 enum Choice { FIGHT; ACT; ITEM; SPARE; FLEE; }
 
-class CombatHUD extends CitroSubState
+class CombatHUD extends G2SubState
 {
     public var enemy:Enemy;
     public var playerHealth(default, null):Int;
     public var outcome(default, null):Outcome;
     public var finished(default, null):Bool = false;
 
-    var playerSprite:CitroSprite;
-    var enemySprite:CitroSprite;
-    var enemyHealthBar:CitroBar;
-    var spareBarGame:CitroBar;
-    var tpBar:CitroBar;
-    var tpText:CitroText;
-    var playerHealthCounter:CitroText;
-    var damages:Array<CitroText>;
-    var spare:Array<CitroText>;
-    var results:CitroText;
-    var screenFlash:CitroSprite;
+    var playerSprite:G2Sprite;
+    var enemySprite:G2Sprite;
+    var enemyHealthBar:G2Bar;
+    var spareBarGame:G2Bar;
+    var tpBar:G2Bar;
+    var tpText:G2Text;
+    var playerHealthCounter:G2Text;
+    var damages:Array<G2Text>;
+    var spare:Array<G2Text>;
+    var results:G2Text;
+    var screenFlash:G2Sprite;
 
-    var battleBox:CitroSprite;
-    var innerBox:CitroSprite;
-    var soul:CitroSprite;
-    var ghostSoul:CitroSprite;
-    var bullets:CitroGroup;
+    var battleBox:G2Sprite;
+    var innerBox:G2Sprite;
+    var soul:G2Sprite;
+    var ghostSoul:G2Sprite;
+    var bullets:G2Group;
 
-    var cursor:CitroSprite;
-    var choices:Map<Choice, CitroText>;
+    var cursor:G2Sprite;
+    var choices:Map<Choice, G2Text>;
     var selected:Choice;
-    var combatText:CitroText;
+    var combatText:G2Text;
 
     var spareBar:Int;
     var tp:Int = 0;
@@ -60,83 +60,83 @@ class CombatHUD extends CitroSubState
     static inline var BOX_W:Float = 120;
     static inline var BOX_H:Float = 120;
 
-    var vs_susie:CitroSound;
-    var fledSound:CitroSound;
-    var hurtSound:CitroSound;
-    var loseSound:CitroSound;
-    var missSound:CitroSound;
-    var selectSound:CitroSound;
-    var winSound:CitroSound;
-    var battle:CitroSound;
+    var vs_susie:G2Sound;
+    var fledSound:G2Sound;
+    var hurtSound:G2Sound;
+    var loseSound:G2Sound;
+    var missSound:G2Sound;
+    var selectSound:G2Sound;
+    var winSound:G2Sound;
+    var battle:G2Sound;
 
     public function new()
     {
         super(0xFF000000);
         wait = true;
-        screenFlash = new CitroSprite(0, 0);
+        screenFlash = new G2Sprite(0, 0);
         screenFlash.makeGraphic(400, 240, 0xFFFFFFFF);
         screenFlash.alpha = 0;
         screenFlash.bottom = false;
 
-        playerSprite = new CitroSprite(48, 60);
+        playerSprite = new G2Sprite(48, 60);
         playerSprite.loadGraphic(AssetPaths.player__png);
         playerSprite.setSourceRect(0, 0, 19, 38);
         playerSprite.setFrame(5);
         playerSprite.bottom = false;
         add(playerSprite);
 
-        enemySprite = new CitroSprite(268, 50);
+        enemySprite = new G2Sprite(268, 50);
         enemySprite.loadGraphic(AssetPaths.enemy__png);
         enemySprite.setSourceRect(0, 0, 21, 40);
         enemySprite.setFrame(4);
         enemySprite.bottom = false;
         add(enemySprite);
 
-        playerHealthCounter = new CitroText(playerSprite.x, playerSprite.y + playerSprite.height + 100, "20 / 20");
+        playerHealthCounter = new G2Text(playerSprite.x, playerSprite.y + playerSprite.height + 100, "20 / 20");
         playerHealthCounter.alignment = CENTER;
         playerHealthCounter.bottom = false;
         add(playerHealthCounter);
 
-        enemyHealthBar = new CitroBar(0, 0, 210, -60);
+        enemyHealthBar = new G2Bar(0, 0, 210, -60);
         enemyHealthBar.min = 0; enemyHealthBar.max = 100; enemyHealthBar.value = 100;
         enemyHealthBar.bottom = false;
         add(enemyHealthBar);
 
-        spareBarGame = new CitroBar(0, 0, 210, -80);
+        spareBarGame = new G2Bar(0, 0, 210, -80);
         spareBarGame.min = 0; spareBarGame.max = 100; spareBarGame.value = 0;
         spareBarGame.bottom = false;
         add(spareBarGame);
 
-        tpBar = new CitroBar(0, 0, 110, -120);
+        tpBar = new G2Bar(0, 0, 110, -120);
         tpBar.min = 0; tpBar.max = 100; tpBar.value = 0;
         tpBar.bottom = false;
         add(tpBar);
 
-        tpText = new CitroText(tpBar.x, tpBar.y - 14, "TP: 0");
+        tpText = new G2Text(tpBar.x, tpBar.y - 14, "TP: 0");
         tpText.alignment = CENTER;
         tpText.bottom = false;
         add(tpText);
 
-        battleBox = new CitroSprite(BOX_X, BOX_Y);
+        battleBox = new G2Sprite(BOX_X, BOX_Y);
         battleBox.makeGraphic(BOX_W, BOX_H, 0xFFFFFFFF);
         battleBox.bottom = false;
         battleBox.visible = false;
         add(battleBox);
 
-        innerBox = new CitroSprite(BOX_X + 4, BOX_Y + 4);
+        innerBox = new G2Sprite(BOX_X + 4, BOX_Y + 4);
         innerBox.makeGraphic(BOX_W - 8, BOX_H - 8, 0xFF000000);
         innerBox.bottom = false;
         innerBox.visible = false;
         add(innerBox);
 
-        soul = new CitroSprite(0, 0);
+        soul = new G2Sprite(0, 0);
         soul.loadGraphic("romfs:/assets/images/pointer.png");
         soul.scale.x = 0.6; soul.scale.y = 0.6;
         soul.bottom = false;
         soul.visible = false;
         add(soul);
 
-        ghostSoul = new CitroSprite(0, 0);
+        ghostSoul = new G2Sprite(0, 0);
         ghostSoul.loadGraphic("romfs:/assets/images/pointer.png");
         ghostSoul.scale.x = 0.6; ghostSoul.scale.y = 0.6;
         ghostSoul.color = 0x80FFFFFF;
@@ -144,11 +144,11 @@ class CombatHUD extends CitroSubState
         ghostSoul.visible = false;
         add(ghostSoul);
 
-        bullets = new CitroGroup();
+        bullets = new G2Group();
         bullets.bottom = false;
         add(bullets);
 
-        damages = [new CitroText(0, 0, ""), new CitroText(0, 0, "")];
+        damages = [new G2Text(0, 0, ""), new G2Text(0, 0, "")];
         for (d in damages) {
             d.color = 0xFFFFFFFF;
             d.setBorderStyle(0xFFFF0000, 1, SHADOW);
@@ -158,7 +158,7 @@ class CombatHUD extends CitroSubState
             add(d);
         }
 
-        spare = [new CitroText(0, 0, ""), new CitroText(0, 0, "")];
+        spare = [new G2Text(0, 0, ""), new G2Text(0, 0, "")];
         for (b in spare) {
             b.color = 0xFFFFFF00;
             b.setBorderStyle(0xFF000000, 1, SHADOW);
@@ -168,7 +168,7 @@ class CombatHUD extends CitroSubState
             add(b);
         }
 
-        results = new CitroText(200 - 108, 12, "");
+        results = new G2Text(200 - 108, 12, "");
         results.alignment = CENTER;
         results.color = 0xFFFFFF00;
         results.setBorderStyle(0xFF808080, 1, SHADOW);
@@ -176,7 +176,7 @@ class CombatHUD extends CitroSubState
         results.bottom = false;
         add(results);
 
-        cursor = new CitroSprite(0, 0);
+        cursor = new G2Sprite(0, 0);
         cursor.loadGraphic("romfs:/assets/images/pointer.png");
         cursor.bottom = true;
         cursor.visible = false;
@@ -185,27 +185,27 @@ class CombatHUD extends CitroSubState
         choices = new Map();
         var buttonX:Float = 170;
         var buttonY:Float = 20;
-        choices[FIGHT] = new CitroText(buttonX, buttonY, "FIGHT");
-        choices[ACT]   = new CitroText(buttonX, buttonY + 30, "ACT");
-        choices[ITEM]  = new CitroText(buttonX, buttonY + 60, "ITEM");
-        choices[SPARE] = new CitroText(buttonX, buttonY + 90, "SPARE");
-        choices[FLEE]  = new CitroText(buttonX, buttonY + 120, "FLEE");
+        choices[FIGHT] = new G2Text(buttonX, buttonY, "FIGHT");
+        choices[ACT]   = new G2Text(buttonX, buttonY + 30, "ACT");
+        choices[ITEM]  = new G2Text(buttonX, buttonY + 60, "ITEM");
+        choices[SPARE] = new G2Text(buttonX, buttonY + 90, "SPARE");
+        choices[FLEE]  = new G2Text(buttonX, buttonY + 120, "FLEE");
         for (c in choices) { c.bottom = true; c.visible = false; add(c); }
 
-        combatText = new CitroText(10, 165, "");
+        combatText = new G2Text(10, 165, "");
         combatText.bottom = true;
         combatText.visible = false;
         add(combatText);
         add(screenFlash);
 
-        vs_susie = CitroG.sound.load(AssetPaths.vs_susie__ogg); vs_susie.looped = true;
-        fledSound = CitroG.sound.load(AssetPaths.fled__wav);
-        hurtSound = CitroG.sound.load(AssetPaths.hurt__wav);
-        loseSound = CitroG.sound.load(AssetPaths.LOSE__ogg);
-        missSound = CitroG.sound.load(AssetPaths.miss__wav);
-        selectSound = CitroG.sound.load(AssetPaths.select__wav);
-        winSound = CitroG.sound.load(AssetPaths.win__wav);
-        battle = CitroG.sound.load(AssetPaths.battle__ogg); battle.looped = true;
+        vs_susie = G2.sound.load(AssetPaths.vs_susie__ogg); vs_susie.looped = true;
+        fledSound = G2.sound.load(AssetPaths.fled__wav);
+        hurtSound = G2.sound.load(AssetPaths.hurt__wav);
+        loseSound = G2.sound.load(AssetPaths.LOSE__ogg);
+        missSound = G2.sound.load(AssetPaths.miss__wav);
+        selectSound = G2.sound.load(AssetPaths.select__wav);
+        winSound = G2.sound.load(AssetPaths.win__wav);
+        battle = G2.sound.load(AssetPaths.battle__ogg); battle.looped = true;
     }
 
     function setBoxReveal(s:Float)
@@ -282,8 +282,8 @@ class CombatHUD extends CitroSubState
         for (s in spare) s.visible = false;
         screenFlash.alpha = 0;
 
-        CitroTween.tweenNumber(0, 1, 0.66, {
-            ease: CitroEase.CIRC_OUT,
+        G2Tween.tweenNumber(0, 1, 0.66, {
+            ease: G2Ease.CIRC_OUT,
             onComplete: finishFadeIn,
             onUpdate: fadeMembers
         });
@@ -314,9 +314,9 @@ class CombatHUD extends CitroSubState
 
     function updatePlayerTurnInput()
     {
-        var up = HID.keyPressed(HIDKey.UP);
-        var down = HID.keyPressed(HIDKey.DOWN);
-        var fire = HID.keyPressed(HIDKey.A | HIDKey.B | HIDKey.START);
+        var up = G2Input.keyPressed(G2Key.UP);
+        var down = G2Input.keyPressed(G2Key.DOWN);
+        var fire = G2Input.keyPressed(G2Key.A | G2Key.B | G2Key.START);
 
         if (fire) { selectSound.play(); makeChoice(); }
         else if (up || down) {
@@ -347,15 +347,15 @@ class CombatHUD extends CitroSubState
                 for (i in 0...5) {
                     if (Math.random() < 0.85) {
                         totalDmg++;
-                        var dmgText = new CitroText(enemySprite.x + 2 + (i * 8), enemySprite.y + 4 - (i * 10), "5");
+                        var dmgText = new G2Text(enemySprite.x + 2 + (i * 8), enemySprite.y + 4 - (i * 10), "5");
                         dmgText.color = 0xFFFFFFFF;
                         dmgText.setBorderStyle(0xFFFF0000, 1, SHADOW);
                         dmgText.alignment = CENTER;
                         dmgText.bottom = false;
                         dmgText.alpha = 1;
                         add(dmgText);
-                        CitroTween.tweenObject(dmgText, {y: dmgText.y - 20, alpha: 0}, 0.8, {
-                            ease: CitroEase.CIRC_OUT,
+                        G2Tween.tweenObject(dmgText, {y: dmgText.y - 20, alpha: 0}, 0.8, {
+                            ease: G2Ease.CIRC_OUT,
                             onComplete: function() { remove(dmgText, true); }
                         });
                     }
@@ -365,15 +365,15 @@ class CombatHUD extends CitroSubState
                     enemyHealth -= totalDmg;
                     if (enemyHealth < 0) enemyHealth = 0;
                     enemyHealthBar.value = (enemyHealth / enemyMaxHealth) * 100;
-                    CitroTween.tweenObject(enemySprite, {x: enemySprite.x + 4}, 0.1, {
-                        onComplete: function() { CitroTween.tweenObject(enemySprite, {x: enemySprite.x - 4}, 0.1); }
+                    G2Tween.tweenObject(enemySprite, {x: enemySprite.x + 4}, 0.1, {
+                        onComplete: function() { G2Tween.tweenObject(enemySprite, {x: enemySprite.x - 4}, 0.1); }
                     });
                 } else {
                     missSound.play();
                 }
                 if (enemyHealth > 0) {
                     wait = true;
-                    CitroTween.timer(1.0, function() { startEnemyTurn(); });
+                    G2Tween.timer(1.0, function() { startEnemyTurn(); });
                 } else {
                     endCombat(VICTORY);
                 }
@@ -385,7 +385,7 @@ class CombatHUD extends CitroSubState
                 spare[1].x = enemySprite.x + 2; spare[1].y = enemySprite.y + 4;
                 spare[1].text = "ACTED!";
                 spare[1].alpha = 0; spare[1].visible = true;
-                CitroTween.tweenNumber(0, 1, 0.2, {ease: CitroEase.CIRC_INOUT, onComplete: doneSpareIn,
+                G2Tween.tweenNumber(0, 1, 0.2, {ease: G2Ease.CIRC_INOUT, onComplete: doneSpareIn,
                     onUpdate: function(v) { spare[1].alpha = v; }});
                 combatText.text = "You acted nicely. The enemy seems pleased.";
 
@@ -417,16 +417,16 @@ class CombatHUD extends CitroSubState
         battleBox.visible = true;
         innerBox.visible = true;
         setBoxReveal(0);
-        CitroTween.tweenNumber(0, 1, 0.35, {
-            ease: CitroEase.CIRC_OUT,
+        G2Tween.tweenNumber(0, 1, 0.35, {
+            ease: G2Ease.CIRC_OUT,
             onUpdate: setBoxReveal,
             onComplete: function() {
                 var px = playerSprite.x + playerSprite.width / 2 - 5;
                 var py = playerSprite.y + playerSprite.height / 2 - 5;
                 soul.x = px; soul.y = py; soul.alpha = 1; soul.visible = true;
                 ghostSoul.x = px; ghostSoul.y = py; ghostSoul.visible = true;
-                CitroTween.tweenObject(soul, {x: BOX_X + BOX_W / 2 - 5, y: BOX_Y + BOX_H / 2 - 5}, 0.4, {
-                    ease: CitroEase.CUBE_OUT,
+                G2Tween.tweenObject(soul, {x: BOX_X + BOX_W / 2 - 5, y: BOX_Y + BOX_H / 2 - 5}, 0.4, {
+                    ease: G2Ease.CUBE_OUT,
                     onComplete: function() { wait = false; }
                 });
             }
@@ -437,10 +437,10 @@ class CombatHUD extends CitroSubState
     {
         turnTimer += elapsed; bulletTimer += elapsed;
         var speed = 140.0 * elapsed;
-        if (HID.keyHeld(HIDKey.UP)) soul.y -= speed;
-        if (HID.keyHeld(HIDKey.DOWN)) soul.y += speed;
-        if (HID.keyHeld(HIDKey.LEFT)) soul.x -= speed;
-        if (HID.keyHeld(HIDKey.RIGHT)) soul.x += speed;
+        if (G2Input.keyHeld(G2Key.UP)) soul.y -= speed;
+        if (G2Input.keyHeld(G2Key.DOWN)) soul.y += speed;
+        if (G2Input.keyHeld(G2Key.LEFT)) soul.x -= speed;
+        if (G2Input.keyHeld(G2Key.RIGHT)) soul.x += speed;
         var soulW = 16 * 0.6;
         var soulH = 16 * 0.6;
         var minX = BOX_X + 4, maxX = BOX_X + BOX_W - 4 - soulW;
@@ -470,10 +470,10 @@ class CombatHUD extends CitroSubState
                     if (tp > 100) tp = 100;
                     updateTP();
                     ghostSoul.alpha = 1;
-                    CitroTween.tweenObject(ghostSoul, {alpha: 0.5}, 0.2, {ease: CitroEase.LINEAR});
+                    G2Tween.tweenObject(ghostSoul, {alpha: 0.5}, 0.2, {ease: G2Ease.LINEAR});
                 }
 
-                if (CitroG.overlaps(soul, b)) { 
+                if (G2.overlaps(soul, b)) { 
                     b.exists = false; 
                     playerHit(); 
                 }
@@ -486,7 +486,7 @@ class CombatHUD extends CitroSubState
 
     function spawnBullet()
     {
-        var b:CitroSprite = cast bullets.recycle(CitroSprite);
+        var b:G2Sprite = cast bullets.recycle(G2Sprite);
         b.makeGraphic(8, 8, 0xFFFFFFFF);
         b.x = BOX_X + 4 + Math.random() * (BOX_W - 12);
         b.y = BOX_Y + 4;
@@ -499,7 +499,7 @@ class CombatHUD extends CitroSubState
         hurtSound.play();
         playerHealth--; updatePlayerHealth();
         soul.alpha = 0.4;
-        CitroTween.tweenObject(soul, {alpha: 1}, 0.2, {ease: CitroEase.LINEAR});
+        G2Tween.tweenObject(soul, {alpha: 1}, 0.2, {ease: G2Ease.LINEAR});
         if (playerHealth <= 0) endCombat(DEFEAT);
     }
 
@@ -510,13 +510,13 @@ class CombatHUD extends CitroSubState
 
         var px = playerSprite.x + playerSprite.width / 2 - 5;
         var py = playerSprite.y + playerSprite.height / 2 - 5;
-        CitroTween.tweenObject(soul, {x: px, y: py}, 0.4, {
-            ease: CitroEase.CUBE_IN,
+        G2Tween.tweenObject(soul, {x: px, y: py}, 0.4, {
+            ease: G2Ease.CUBE_IN,
             onComplete: function() {
                 soul.visible = false;
                 ghostSoul.visible = false;
-                CitroTween.tweenNumber(1, 0, 0.25, {
-                    ease: CitroEase.CIRC_IN,
+                G2Tween.tweenNumber(1, 0, 0.25, {
+                    ease: G2Ease.CIRC_IN,
                     onUpdate: setBoxReveal,
                     onComplete: function() {
                         battleBox.visible = false;
@@ -534,7 +534,7 @@ class CombatHUD extends CitroSubState
 
     function doneSpareIn()
     {
-        CitroTween.tweenNumber(1, 0, 0.66, {ease: CitroEase.CIRC_INOUT, startDelay: 1,
+        G2Tween.tweenNumber(1, 0, 0.66, {ease: G2Ease.CIRC_INOUT, startDelay: 1,
             onComplete: doneSpareOut, onUpdate: function(v) { spare[1].alpha = v; }});
     }
     function doneSpareOut()
@@ -560,12 +560,12 @@ class CombatHUD extends CitroSubState
             default:
         }
         results.visible = true; results.alpha = 0;
-        CitroTween.tweenObject(results, {alpha: 1}, 0.66, {ease: CitroEase.CIRC_INOUT, onComplete: doneResultsIn});
+        G2Tween.tweenObject(results, {alpha: 1}, 0.66, {ease: G2Ease.CIRC_INOUT, onComplete: doneResultsIn});
     }
 
     function doneResultsIn()
     {
-        CitroTween.tweenNumber(1, 0, 0.66, {ease: CitroEase.CIRC_OUT, startDelay: 1,
+        G2Tween.tweenNumber(1, 0, 0.66, {ease: G2Ease.CIRC_OUT, startDelay: 1,
             onComplete: finishFadeOut, onUpdate: fadeMembers});
     }
 

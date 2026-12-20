@@ -1,12 +1,12 @@
 package;
 
-import citro.object.CitroAnimate;
-import citro.object.CitroTilemap;
-import citro.CitroG;
+import g2x.G2Animate;
+import g2x.G2Tilemap;
+import g2x.G2;
 
 enum EnemyType { REGULAR; BOSS; }
 
-class Enemy extends CitroAnimate {
+class Enemy extends G2Animate {
     static inline var WALK_SPEED:Float = 0.5;
     static inline var CHASE_SPEED:Float = 1.5;
 
@@ -21,7 +21,7 @@ class Enemy extends CitroAnimate {
 
     public var playerPosition:{x:Float, y:Float};
     public var active:Bool = true;
-    var walls:CitroTilemap;
+    var walls:G2Tilemap;
 
     public function new(x:Float, y:Float, type:EnemyType) {
         super();
@@ -56,7 +56,7 @@ class Enemy extends CitroAnimate {
         } else if (idleTimer <= 0) {
             isMoving = false;
             if (Math.random() < 0.95) {
-                moveDirection = CitroG.random.int(0, 8) * 45;
+                moveDirection = G2.random.int(0, 8) * 45;
                 var radians = moveDirection * (Math.PI / 180);
                 var moveX = Math.cos(radians) * WALK_SPEED;
                 var moveY = Math.sin(radians) * WALK_SPEED;
@@ -79,13 +79,13 @@ class Enemy extends CitroAnimate {
             }
             acceleration.x = 0;
             acceleration.y = 0;
-            idleTimer = CitroG.random.int(1, 4);
+            idleTimer = G2.random.int(1, 4);
         } else {
             idleTimer -= elapsed / 1000;
         }
     }
     
-    public function setWalls(wallMap:CitroTilemap) {
+    public function setWalls(wallMap:G2Tilemap) {
         walls = wallMap;
     }
     
@@ -179,7 +179,7 @@ class Enemy extends CitroAnimate {
             else if (lastMoveX > 0) atlasSprite.flipX = true;
         }
         
-        brain.update(CitroG.deltaTime / 1000);
+        brain.update(G2.deltaTime / 1000);
         return super.update();
     }
 }

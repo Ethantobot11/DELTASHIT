@@ -1,11 +1,11 @@
 package;
 
-import citro.object.CitroAnimate;
-import citro.object.CitroTilemap;
-import citro.CitroG;
-import haxe3ds.services.HID;
+import g2x.G2Animate;
+import g2x.G2Tilemap;
+import g2x.G2;
+import g2x.G2Input;
 
-class Player extends CitroAnimate {
+class Player extends G2Animate {
     static inline var SPEED:Float = 1.5;
     public var up:Bool;
     public var down:Bool;
@@ -13,7 +13,7 @@ class Player extends CitroAnimate {
     public var right:Bool;
     public var active:Bool = true;
     private var facing:String = "down";
-    var walls:CitroTilemap;
+    var walls:G2Tilemap;
     
     public function new(x:Float = 0, y:Float = 0) {
         super();
@@ -42,15 +42,15 @@ class Player extends CitroAnimate {
         }
     }
     
-    public function setWalls(wallMap:CitroTilemap) {
+    public function setWalls(wallMap:G2Tilemap) {
         walls = wallMap;
     }
 
     function updateMovement() {
-        up = HID.keyHeld(HIDKey.UP);
-        down = HID.keyHeld(HIDKey.DOWN);
-        left = HID.keyHeld(HIDKey.LEFT);
-        right = HID.keyHeld(HIDKey.RIGHT);
+        up = G2Input.keyHeld(G2Key.UP);
+        down = G2Input.keyHeld(G2Key.DOWN);
+        left = G2Input.keyHeld(G2Key.LEFT);
+        right = G2Input.keyHeld(G2Key.RIGHT);
 
         var moving = false;
         var animName = "";

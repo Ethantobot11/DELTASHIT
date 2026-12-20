@@ -1,9 +1,9 @@
 package;
 
-import citro.CitroGame;
-import citro.CitroG;
-import haxe3ds.services.GFX;
-import haxe3ds.services.RomFS;
+import g2x.G2Game;
+import g2x.G2;
+
+
 import CrashHandler;
 
 class Main {
@@ -31,6 +31,6 @@ class Main {
         #if DISCORD_ALLOWED
         DiscordClient.prepare();
         #end
-        CitroGame.start(new MenuState());
+        G2Game.start(new MenuState());
     }
 }

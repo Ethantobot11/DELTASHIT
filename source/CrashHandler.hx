@@ -5,8 +5,8 @@ import haxe.CallStack;
 import sys.io.File;
 import sys.io.FileOutput;
 import sys.FileSystem;
-import citro.CitroG;
-import citro.state.CitroState;
+import g2x.G2;
+import g2x.G2State;
 
 class CrashHandler {
     private static var baseDir:String = "fs:/vol/external01/DELTASHIT";
@@ -26,7 +26,7 @@ class CrashHandler {
             if (!FileSystem.isDirectory(crashDir)) FileSystem.createDirectory(crashDir);
 
             logOutput = File.append(logPath, false);
-            logOutput.writeString("--- Citro Engine Wii U Haxe Session Started ---\n");
+            logOutput.writeString("--- G2 Engine Wii U Haxe Session Started ---\n");
             logOutput.flush();
         } catch (e:Dynamic) {
             trace("CRITICAL: Failed to initialize CrashHandler files: " + e);
@@ -76,7 +76,7 @@ class CrashHandler {
         appendGeneralLog(fullLog);
     }
 
-    public static function protect(action:Void->Void, ?fallbackState:CitroState) {
+    public static function protect(action:Void->Void, ?fallbackState:G2State) {
         try {
             action();
         } catch (e:Dynamic) {
@@ -84,7 +84,7 @@ class CrashHandler {
             
             try {
                 var menuState = fallbackState != null ? fallbackState : new MenuState();
-                CitroG.switchState(menuState);
+                G2.switchState(menuState);
             } catch (switchErr:Dynamic) {
                 appendGeneralLog("Critical Error: Failed to switch back to menu state: " + switchErr);
             }

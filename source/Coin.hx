@@ -1,10 +1,10 @@
 package;
 
-import citro.object.CitroSprite;
-import citro.backend.CitroTween;
-import citro.backend.CitroTween.CitroEase;
+import g2x.G2Sprite;
+import g2x.G2Tween;
+import g2x.G2Tween.G2Ease;
 
-class Coin extends CitroSprite {
+class Coin extends G2Sprite {
     public function new(x:Float, y:Float) {
         super(x, y);
         loadGraphic("romfs:/assets/images/coin.png");
@@ -13,8 +13,8 @@ class Coin extends CitroSprite {
 
     public function kill() {
         exists = false;
-        CitroTween.tweenObject(this, {alpha: 0, y: y - 16}, 0.33, {
-            ease: CitroEase.CIRC_OUT, 
+        G2Tween.tweenObject(this, {alpha: 0, y: y - 16}, 0.33, {
+            ease: G2Ease.CIRC_OUT, 
             onComplete: finishKill
         });
     }

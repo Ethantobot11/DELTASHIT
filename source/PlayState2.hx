@@ -1,18 +1,18 @@
 package;
 
-import citro.CitroG;
-import citro.editors.ogmo.CitroOgmo3Loader;
-import citro.object.CitroCamera;
-import citro.object.CitroGroup;
-import citro.object.CitroObject;
-import citro.object.CitroSprite;
-import citro.object.CitroTilemap;
-import citro.backend.CitroSound;
-import citro.math.CitroMath;
-import citro.state.CitroState;
-import haxe3ds.services.HID;
+import g2x.G2;
+import g2x.G2Ogmo3Loader;
+import g2x.G2Camera;
+import g2x.G2Group;
+import g2x.G2Object;
+import g2x.G2Sprite;
+import g2x.G2Tilemap;
+import g2x.G2Sound;
+import g2x.G2Math;
+import g2x.G2State;
+import g2x.G2Input;
 
-class PlayState2 extends CitroState {
+class PlayState2 extends G2State {
     var player:Player;
     var hud:HUD;
     var money:Int = 0;
@@ -21,37 +21,37 @@ class PlayState2 extends CitroState {
     var combatHud:CombatHUD;
     var ending:Bool;
     var won:Bool;
-    var music:CitroSound;
-    var map:CitroOgmo3Loader;
-    var walls:CitroTilemap;
-    var coins:CitroGroup;
-    var enemies:CitroGroup;
-    var camera:CitroCamera;
+    var music:G2Sound;
+    var map:G2Ogmo3Loader;
+    var walls:G2Tilemap;
+    var coins:G2Group;
+    var enemies:G2Group;
+    var camera:G2Camera;
 
     override public function create() {
         #if DISCORD_ALLOWED
         DiscordClient.changePresence("WE CALL IT : PLAYSTATE CUZ FUCK YOU", null);
         #end
 
-        camera = new CitroCamera();
+        camera = new G2Camera();
         camera.bottom = false;
         add(camera);
 
-        music = CitroG.sound.load(AssetPaths.boxing_game__ogg);
+        music = G2.sound.load(AssetPaths.boxing_game__ogg);
         music.looped = true;
         music.play();
         
-        map = new CitroOgmo3Loader(AssetPaths.turnBasedRPG2__ogmo, AssetPaths.room_002__json);
+        map = new G2Ogmo3Loader(AssetPaths.turnBasedRPG2__ogmo, AssetPaths.room_002__json);
         walls = map.loadTilemap(AssetPaths.tiles__png, "walls", 16);
         walls.bottom = false;
         walls.camera = camera;
         camera.add(walls); 
 
-        enemies = new CitroGroup();
+        enemies = new G2Group();
         enemies.bottom = false;
         camera.add(enemies);
 
-        coins = new CitroGroup();
+        coins = new G2Group();
         coins.bottom = false;
         camera.add(coins);
 
@@ -98,7 +98,7 @@ class PlayState2 extends CitroState {
         }
     }
 
-    function hasLineOfSight(fromX:Float, fromY:Float, toX:Float, toY:Float, walls:CitroTilemap):Bool {
+    function hasLineOfSight(fromX:Float, fromY:Float, toX:Float, toY:Float, walls:G2Tilemap):Bool {
         var steps = Std.int(Math.sqrt(Math.pow(toX - fromX, 2) + Math.pow(toY - fromY, 2)) / 8);
         for (i in 0...steps) {
             var t = i / steps;
@@ -139,13 +139,13 @@ class PlayState2 extends CitroState {
         player.active = false;
         enemies.forEach(function(e:Dynamic) { if (e.exists) e.active = false; });
 
-        CitroG.substate = combatHud;
+        G2.substate = combatHud;
         combatHud.initCombat(health, enemy);
     }
 
-    private function separate(obj1:CitroObject, obj2:CitroObject, condition:Bool = true):Bool
+    private function separate(obj1:G2Object, obj2:G2Object, condition:Bool = true):Bool
     {
-        if (!condition || !CitroG.overlaps(obj1, obj2))
+        if (!condition || !G2.overlaps(obj1, obj2))
         {
             return false;
         }
@@ -189,16 +189,16 @@ class PlayState2 extends CitroState {
             if (combatHud.finished) {
                 health = combatHud.playerHealth;
                 hud.updateHUD(health, money);
-                CitroG.substate = null;
+                G2.substate = null;
 
                 if (combatHud.outcome == DEFEAT) {
                     ending = true;
-                    CitroG.switchState(new GameOverState(won, money));
+                    G2.switchState(new GameOverState(won, money));
                 } else if (combatHud.outcome == VICTORY) {
                     combatHud.enemy.exists = false;
                     if (combatHud.enemy.type == BOSS) {
                         if (music != null) music.stop();
-                        CitroG.switchState(new GameOverState(won, money));
+                        G2.switchState(new GameOverState(won, money));
                     } else {
                         if (music != null) music.play();
                         inCombat = false;
@@ -214,12 +214,12 @@ class PlayState2 extends CitroState {
             }
         } else {
             for (enemy in enemies.members) {
-                if (enemy.exists && CitroG.overlaps(player, enemy)) {
+                if (enemy.exists && G2.overlaps(player, enemy)) {
                     playerTouchEnemy(cast enemy);
                 }
             }
             for (coin in coins.members) {
-                if (coin.exists && CitroG.overlaps(player, coin)) {
+                if (coin.exists && G2.overlaps(player, coin)) {
                     playerTouchCoin(cast coin);
                 }
             }

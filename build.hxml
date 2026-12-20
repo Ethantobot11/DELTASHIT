@@ -16,8 +16,7 @@
 -D sdl_image
 -D sdl_mixer
 
-# romfs (assets are packed in the .wuhb)
--D romfs
+# assets come from the .wuhb content (fs:/vol/content) - add -D romfs for romfs-wiiu
 
 -D HXCPP_STACK_TRACE
 -D HXCPP_STACK_LINE

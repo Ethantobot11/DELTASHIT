@@ -1,33 +1,33 @@
 package;
 
-import citro.object.CitroGroup;
-import citro.object.CitroSprite;
-import citro.object.CitroText;
-import citro.CitroG;
+import g2x.G2Group;
+import g2x.G2Sprite;
+import g2x.G2Text;
+import g2x.G2;
 
-class HUD extends CitroGroup {
-    var background:CitroSprite;
-    var healthCounter:CitroText;
-    var moneyCounter:CitroText;
-    var healthIcon:CitroSprite;
-    var moneyIcon:CitroSprite;
+class HUD extends G2Group {
+    var background:G2Sprite;
+    var healthCounter:G2Text;
+    var moneyCounter:G2Text;
+    var healthIcon:G2Sprite;
+    var moneyIcon:G2Sprite;
 
     public function new() {
         super();
-        background = new CitroSprite(0, 0);
+        background = new G2Sprite(0, 0);
         background.makeGraphic(400, 20, 0xFF000000);
         
-        healthCounter = new CitroText(16, 4, "20 / 20");
+        healthCounter = new G2Text(16, 4, "20 / 20");
         healthCounter.setBorderStyle(0xFF808080, 1, SHADOW);
         
-        moneyCounter = new CitroText(-16, 2, "0");
+        moneyCounter = new G2Text(-16, 2, "0");
         moneyCounter.setBorderStyle(0xFF808080, 1, SHADOW);
         moneyCounter.alignment = RIGHT;
         
-        healthIcon = new CitroSprite(4, healthCounter.y);
+        healthIcon = new G2Sprite(4, healthCounter.y);
         healthIcon.loadGraphic("romfs:/assets/images/health.png");
         
-        moneyIcon = new CitroSprite(400 - 12, moneyCounter.y);
+        moneyIcon = new G2Sprite(400 - 12, moneyCounter.y);
         moneyIcon.loadGraphic("romfs:/assets/images/coin.png");
         moneyCounter.x = moneyIcon.x - moneyCounter.width - 4;
         
