@@ -22,4 +22,7 @@
 -D HXCPP_STACK_LINE
 -D message.reporting=pretty
 
+# Broadcast boot markers and the G2X boot log on UDP 4405 (tools/udp-log.ps1)
+-D HXCPP_WIIU_UDP_LOG
+
 -cpp export
