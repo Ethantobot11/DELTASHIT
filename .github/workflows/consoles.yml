@@ -54,7 +54,7 @@ jobs:
       - name: Install Console Toolchains & Dependencies
         run: |
           if [ "${{ inputs.name }}" = "Nintendo 3DS" ]; then
-            dkp-pacman -S --noconfirm --needed 3ds-dev citro3d citro2d 3ds-portlibs general-tools
+            dkp-pacman -S --noconfirm --needed 3ds-dev citro3d citro2d 3ds-portlibs general-tools 3dstools
             git clone https://github.com/PabloMK7/libcwav.git --recursive
             cd libcwav
             make install
@@ -76,15 +76,11 @@ jobs:
             chmod +x /opt/devkitpro/tools/bin/cwavtool
             cd ..
             rm -rf cwavtool
-            wget -q https://github.com/diasurgical/bannertool/releases/download/1.2.0/bannertool.zip -O bannertool.zip
-            unzip -q bannertool.zip -d bannertool_extracted
-            find bannertool_extracted -type f -name "bannertool" -exec cp {} /opt/devkitpro/tools/bin/ \;
-            chmod +x /opt/devkitpro/tools/bin/bannertool
             wget -q https://github.com/3DSGuy/Project_CTR/releases/download/makerom-v0.16/makerom-linux_x86_64-v0.16.zip -O makerom.zip
             unzip -q makerom.zip -d makerom_extracted
             find makerom_extracted -type f -name "makerom" -exec cp {} /opt/devkitpro/tools/bin/ \;
             chmod +x /opt/devkitpro/tools/bin/makerom
-            rm -rf bannertool.zip bannertool_extracted makerom.zip makerom_extracted
+            rm -rf makerom.zip makerom_extracted
             
           elif [ "${{ inputs.name }}" = "Wii U" ]; then
             dkp-pacman -S --noconfirm --needed devkitppc-gcc wut wut-tools general-tools wiiu-sdl2 wiiu-sdl2_image wiiu-sdl2_mixer
