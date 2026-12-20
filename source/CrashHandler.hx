@@ -3,7 +3,6 @@ package;
 
 import haxe.CallStack;
 import sys.io.File;
-import sys.io.FileOutput;
 import sys.FileSystem;
 import g2x.G2;
 import g2x.G2State;
@@ -21,7 +20,6 @@ class CrashHandler {
     private static var logPath:String = null;
 
     private static var originalTrace:Dynamic;
-    private static var logOutput:FileOutput = null;
 
     static function pad(v:Int):String
         return v < 10 ? "0" + v : "" + v;
@@ -44,14 +42,12 @@ class CrashHandler {
         try {
             if (!FileSystem.isDirectory(baseDir)) FileSystem.createDirectory(baseDir);
             if (!FileSystem.isDirectory(logsDir)) FileSystem.createDirectory(logsDir);
-
-            logPath = logsDir + '/session_' + fileStamp() + '.log';
-            logOutput = File.write(logPath, false);
-            logOutput.writeString(stamp() + ' [INFO] G2 Engine Wii U Haxe session started\n');
-            logOutput.flush();
         } catch (e:Dynamic) {
             trace("CRITICAL: Failed to initialize CrashHandler files: " + e);
         }
+
+        logPath = logsDir + '/session_' + fileStamp() + '.log';
+        appendGeneralLog(stamp() + ' [INFO] G2 Engine Wii U Haxe session started\n');
 
         originalTrace = haxe.Log.trace;
         haxe.Log.trace = function(v:Dynamic, ?infos:haxe.PosInfos) {
@@ -64,16 +60,15 @@ class CrashHandler {
     }
 
     public static function appendGeneralLog(text:String) {
+        // Open/close per line: closing syncs the FAT entry, so the log
+        // survives a freeze or a power-off. A long-lived handle loses
+        // everything that is still cached.
         try {
-            if (logOutput != null) {
-                logOutput.writeString(text);
-                logOutput.flush();
-            } else if (logPath != null) {
-                var file = File.append(logPath, false);
-                file.writeString(text);
-                file.flush();
-                file.close();
-            }
+            if (logPath == null) return;
+            var file = File.append(logPath, false);
+            file.writeString(text);
+            file.flush();
+            file.close();
         } catch (e:Dynamic) {
             originalTrace("Failed to write to general log: " + e);
         }
