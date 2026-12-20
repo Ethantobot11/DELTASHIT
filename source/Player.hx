@@ -32,7 +32,7 @@ class Player extends G2Animate {
         loadFromT3XWithAnims(AssetPaths.player__png, 19, 38, anims);
         this.width = 19;
         this.height = 38;
-        framerate = 2;
+        framerate = 8;
         looped = true;
         
         if (atlasSprite == null) {
