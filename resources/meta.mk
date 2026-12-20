@@ -1,0 +1,4 @@
+APP_NAME   ?= DELTASHIT
+APP_SHORT  ?= DELTASHIT
+APP_AUTHOR ?= Ethantobot
+
