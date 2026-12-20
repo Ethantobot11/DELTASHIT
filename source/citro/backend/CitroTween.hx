@@ -320,6 +320,13 @@ class CitroTween {
 		}
 	}
 
+	/**
+	 * Alias for CitroTimer.start - runs a callback after a delay.
+	 */
+	public static inline function timer(seconds:Float, onComplete:Void->Void, loops:Int = -1):Void {
+		CitroTimer.start(seconds, onComplete, loops);
+	}
+
 	static function smoothStepInOut(t:Float):Float {
 		return t * t * (t * -2 + 3);
 	}
