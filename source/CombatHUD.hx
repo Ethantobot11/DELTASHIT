@@ -412,7 +412,10 @@ class CombatHUD extends G2SubState
 
         for (c in choices) c.visible = false;
         cursor.visible = false;
-        combatText.text = "...";
+        // Hide the action text while the enemy attacks - it is restored
+        // when the player turn comes back.
+        combatText.text = "";
+        combatText.visible = false;
 
         battleBox.visible = true;
         innerBox.visible = true;
@@ -525,6 +528,7 @@ class CombatHUD extends G2SubState
                         cursor.visible = true;
                         moveCursorToChoice();
                         combatText.text = "What will you do?";
+                        combatText.visible = true;
                         wait = false;
                     }
                 });
