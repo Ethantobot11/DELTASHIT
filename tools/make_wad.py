@@ -240,23 +240,29 @@ def main():
         boot_index = 0
 
     # ---- Build a fresh TMD with one record per content ----
-    # Copy the template header (0x000..0x1E8) then override the fields
-    # that differ. This keeps the exact Nintendo TMD layout (issuer at
-    # 0x140, title id at 0x18C, num contents at 0x1DE, records at 0x1E8).
-    base = bytearray(tmd[0x000:0x1E8])
+    # Copy the template header (0x000..0x1E4) then override the fields
+    # that differ. TMD layout (WiiBrew): header ends at 0x1E4, then each
+    # content metadata record is 0x24 bytes:
+    #   0x00 u32 content ID, 0x04 u16 index, 0x06 u16 type,
+    #   0x08 u64 size, 0x10 20-byte SHA1 hash.
+    # The content ID must match the record (ES_AddContentStart looks the
+    # content up by it) - two records with the same ID make ES check the
+    # wrong hash and return -4100.
+    base = bytearray(tmd[0x000:0x1E4])
     base[0x004:0x104] = b"\x00" * 0x100          # signature (trucha signs below)
     base[0x18C:0x194] = title_id                  # title id
     base[0x1DE:0x1E0] = struct.pack(">H", len(contents))  # num contents
     base[0x1E0:0x1E2] = struct.pack(">H", boot_index)      # boot index
     base += b"\x00" * (36 * len(contents))
     for i, (idx, data) in enumerate(contents):
-        rec = 0x1E8 + i * 36
-        base[rec + 0x00:rec + 0x02] = struct.pack(">H", idx)      # index
-        base[rec + 0x02:rec + 0x04] = struct.pack(">H", 0x0001)   # type
-        base[rec + 0x04:rec + 0x0C] = struct.pack(">Q", len(data))
-        base[rec + 0x0C:rec + 0x20] = hashlib.sha1(data).digest()  # 20-byte SHA1
+        rec = 0x1E4 + i * 36
+        base[rec + 0x00:rec + 0x04] = struct.pack(">I", idx)      # content ID
+        base[rec + 0x04:rec + 0x06] = struct.pack(">H", idx)      # index
+        base[rec + 0x06:rec + 0x08] = struct.pack(">H", 0x0001)   # type
+        base[rec + 0x08:rec + 0x10] = struct.pack(">Q", len(data))
+        base[rec + 0x10:rec + 0x24] = hashlib.sha1(data).digest()  # 20-byte SHA1
 
-    tmd_nb = len(base)          # 0x1E8 + 36 * len(contents)
+    tmd_nb = len(base)          # 0x1E4 + 36 * len(contents)
     tmd_out, n1 = trucha_sign(base, 0x01D4, 4)
     print("TMD trucha-signed (%d iterations), %d content(s)" % (n1, len(contents)))
 
