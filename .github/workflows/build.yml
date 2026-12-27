@@ -6,7 +6,7 @@ on:
       version:
         description: 'Release number, eg 2.20 (creates the wiiu-<version> release)'
         required: true
-        default: '2.20'
+        default: '2.21'
 
 permissions:
   contents: write
@@ -92,7 +92,6 @@ jobs:
           name: "DELTASHIT Wii U ${{ github.event.inputs.version }}"
           tag_name: "wiiu-${{ github.event.inputs.version }}"
           make_latest: true
-          overwrite_files: false
           fail_on_unmatched_files: true
           #prerelease: false
           files: |
