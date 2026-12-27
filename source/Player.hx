@@ -114,7 +114,7 @@ class Player extends G2Animate {
 
     override public function update():Bool {
         if (!active || !exists) return false;
-        updateMovement();
+        if (!G2.mirrorPass) updateMovement();
         return super.update();
     }
 }

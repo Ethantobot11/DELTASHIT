@@ -153,6 +153,8 @@ class Enemy extends G2Animate {
 
     override public function update():Bool {
         if (!active || !exists) return false;
+        if (G2.mirrorPass) return super.update();
+
         var action = isMoving ? "walk" : "idle";
         var animName = "";
         
