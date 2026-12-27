@@ -57,7 +57,7 @@ jobs:
       - name: Build Wii WAD (trucha template + make_wad.py)
         run: |
           wget -q https://github.com/Wii-Mini-Hacking/hbc/releases/download/v1.1.5/Open_HBC_1.1.5_LULZ.wad -O template.wad
-          python3 tools/make_wad.py template.wad DELTASHIT.dol DELTASHIT.wad 0001000144454C54
+          python3 tools/make_wad.py template.wad DELTASHIT.dol DELTASHIT.wad 0001000144454C54 resources/wii/bannerapp.bin
           ls -lh DELTASHIT.wad
 
       - name: Package Homebrew Channel app (boot.dol + icon.png + meta.xml)
