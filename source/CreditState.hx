@@ -13,7 +13,7 @@ class CreditState extends G2State {
         DiscordClient.changePresence("a very awesome guy : Ethantobot", null);
         #end
 
-        final s = 3.0;
+        final s = 1.5;
         var text2 = new G2Text(0, 60 * s, "Ethantobot");
         text2.scale.x = s; text2.scale.y = s;
         text2.alignment = CENTER;

@@ -26,7 +26,7 @@ class MenuState extends G2State
         music.looped = true;
         music.play();
 
-        final s = 3.0;
+        final s = 1.5;
         var titleText1 = new G2Text(0, 30 * s, "DELTARUNE : CHAPTER 7");
         titleText1.scale.x = s; titleText1.scale.y = s;
         titleText1.alignment = CENTER;

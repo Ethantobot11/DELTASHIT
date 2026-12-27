@@ -56,7 +56,7 @@ class CombatHUD extends G2SubState
     var wait:Bool = true;
     var grazeCounts:Array<{b:G2Sprite, c:Int}>;
 
-    static inline var S:Float = 3;
+    static inline var S:Float = 1.5;
     static inline var BOX_X:Float = 140 * S;
     static inline var BOX_Y:Float = 64 * S;
     static inline var BOX_W:Float = 120 * S;

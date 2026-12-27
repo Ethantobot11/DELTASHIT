@@ -20,7 +20,7 @@ class GameOverState extends G2State {
         DiscordClient.changePresence("XD BRO LOST : GameOverState ;-;", null);
         #end
 
-        final s = 3.0;
+        final s = 1.5;
         titleText = new G2Text(0, 20 * s, if (win) "You Win!" else "Game Over!");
         titleText.scale.x = s; titleText.scale.y = s;
         titleText.alignment = CENTER;

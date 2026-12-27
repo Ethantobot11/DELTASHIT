@@ -23,7 +23,7 @@ class OptionsState extends G2State {
         DiscordClient.changePresence("CURRENTLY CHANGING THE OPTIONS", null);
         #end
 
-        final s = 3.0;
+        final s = 1.5;
 
         titleText = new G2Text(0, 20 * s, "Options");
         titleText.scale.x = s; titleText.scale.y = s;
