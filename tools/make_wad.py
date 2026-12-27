@@ -203,10 +203,11 @@ def trucha_sign(data, nonce_off, nonce_width):
     return bytes(out), n
 
 def main():
-    if len(sys.argv) not in (4, 5):
-        raise SystemExit("usage: make_wad.py template.wad input.dol output.wad [title_id_hex8]")
+    if len(sys.argv) not in (4, 5, 6):
+        raise SystemExit("usage: make_wad.py template.wad input.dol output.wad [title_id_hex8] [bannerapp.bin]")
     tpl_path, dol_path, out_path = sys.argv[1], sys.argv[2], sys.argv[3]
-    new_title = bytes.fromhex(sys.argv[4]) if len(sys.argv) == 5 else None
+    new_title = bytes.fromhex(sys.argv[4]) if len(sys.argv) >= 5 and sys.argv[4] else None
+    bannerapp_path = sys.argv[5] if len(sys.argv) == 6 else None
 
     dol = open(dol_path, "rb").read()
     w = read_wad_sections(tpl_path)
@@ -228,25 +229,36 @@ def main():
     iv = title_id + b"\x00" * 8
     content_key = aes_cbc(COMMON_KEY, iv, bytes(tik[0x1BF:0x1CF]), decrypt=True)
 
-    # ---- Build a fresh TMD with one content record (our DOL) ----
+    # Contents: with a BannerApp blob -> index 0 = banner (IMET), index 1 =
+    # DOL (boot index 1), like a normal Wii channel. Without it -> single
+    # content index 0 = DOL.
+    if bannerapp_path:
+        contents = [(0, open(bannerapp_path, "rb").read()), (1, dol)]
+        boot_index = 1
+    else:
+        contents = [(0, dol)]
+        boot_index = 0
+
+    # ---- Build a fresh TMD with one record per content ----
     # Copy the template header (0x000..0x1E8) then override the fields
     # that differ. This keeps the exact Nintendo TMD layout (issuer at
     # 0x140, title id at 0x18C, num contents at 0x1DE, records at 0x1E8).
     base = bytearray(tmd[0x000:0x1E8])
     base[0x004:0x104] = b"\x00" * 0x100          # signature (trucha signs below)
     base[0x18C:0x194] = title_id                  # title id
-    base[0x1DE:0x1E0] = struct.pack(">H", 1)      # num contents
-    base[0x1E0:0x1E2] = struct.pack(">H", 0)      # boot index
-    base += b"\x00" * 36                          # one content record
-    rec = 0x1E8
-    base[rec + 0x00:rec + 0x02] = struct.pack(">H", 0)      # index
-    base[rec + 0x02:rec + 0x04] = struct.pack(">H", 0x0001)  # type
-    base[rec + 0x04:rec + 0x0C] = struct.pack(">Q", len(dol))
-    base[rec + 0x0C:rec + 0x20] = hashlib.sha1(dol).digest()  # 20-byte SHA1
+    base[0x1DE:0x1E0] = struct.pack(">H", len(contents))  # num contents
+    base[0x1E0:0x1E2] = struct.pack(">H", boot_index)      # boot index
+    base += b"\x00" * (36 * len(contents))
+    for i, (idx, data) in enumerate(contents):
+        rec = 0x1E8 + i * 36
+        base[rec + 0x00:rec + 0x02] = struct.pack(">H", idx)      # index
+        base[rec + 0x02:rec + 0x04] = struct.pack(">H", 0x0001)   # type
+        base[rec + 0x04:rec + 0x0C] = struct.pack(">Q", len(data))
+        base[rec + 0x0C:rec + 0x20] = hashlib.sha1(data).digest()  # 20-byte SHA1
 
-    tmd_nb = len(base)          # 0x1E8 + 36
+    tmd_nb = len(base)          # 0x1E8 + 36 * len(contents)
     tmd_out, n1 = trucha_sign(base, 0x01D4, 4)
-    print("TMD trucha-signed (%d iterations), %d content(s)" % (n1, 1))
+    print("TMD trucha-signed (%d iterations), %d content(s)" % (n1, len(contents)))
 
     # ---- Re-sign ticket only if the title id changed ----
     tik_out = bytes(tik)
@@ -256,11 +268,13 @@ def main():
     else:
         print("Ticket kept from template (title id unchanged)")
 
-    # ---- Encrypt the DOL as content 0 ----
-    padded = dol + b"\x00" * (round_up(len(dol), 0x10) - len(dol))
-    c_iv = b"\x00\x00" + b"\x00" * 14
-    app_enc = aes_cbc(content_key, c_iv, padded, decrypt=False)
-    app = app_enc + b"\x00" * (round_up(len(app_enc), 0x40) - len(app_enc))
+    # ---- Encrypt each content with its index as the AES-CBC IV ----
+    app = bytearray()
+    for idx, data in contents:
+        padded = data + b"\x00" * (round_up(len(data), 0x10) - len(data))
+        c_iv = struct.pack(">H", idx) + b"\x00" * 14
+        enc = aes_cbc(content_key, c_iv, padded, decrypt=False)
+        app += enc + b"\x00" * (round_up(len(enc), 0x40) - len(enc))
     app_nb = len(app)
 
     # ---- Pack ----
@@ -271,6 +285,7 @@ def main():
     tik_f = sec(tik_out, 0)
     tmd_f = sec(tmd_out, 0)
     trailer_f = sec(w["trailer"], 0)
+    app_b = bytes(app)
 
     header = bytearray(0x40)
     struct.pack_into(">I", header, 0x00, 0x20)
@@ -286,10 +301,10 @@ def main():
         f.write(cert_f)
         f.write(tik_f)
         f.write(tmd_f)
-        f.write(app)
+        f.write(app_b)
         f.write(trailer_f)
     print("wrote %s (%d bytes), title id %s, content key %s"
-          % (out_path, len(header) + len(cert_f) + len(tik_f) + len(tmd_f) + len(app) + len(trailer_f),
+          % (out_path, len(header) + len(cert_f) + len(tik_f) + len(tmd_f) + len(app_b) + len(trailer_f),
              title_id.hex(), content_key.hex()))
 
 if __name__ == "__main__":
