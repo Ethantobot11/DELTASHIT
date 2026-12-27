@@ -1,4 +1,4 @@
-# DELTASHIT - Wii U build (G2X-WiiU + hxcpp-wiiu)
+# DELTASHIT - Wii build (G2X-Wii scaffold + hxcpp)
 
 -cp source
 -main Main
@@ -6,26 +6,17 @@
 -lib hxcpp
 -lib g2x
 
-# Wii U
--D wiiu
--D cafe
--D HAXEWIIU
+# Wii (devkitPPC + libogc)
+-D wii
+-D HXCPP_WII
 
-# SDL2 backend (video/GX2, PNG loading, audio)
+# SDL2 backend (if available for Wii target)
 -D sdl
 -D sdl_image
 -D sdl_mixer
 
-# assets come from the .wuhb content (fs:/vol/content) - add -D romfs for romfs-wiiu
-
 -D HXCPP_STACK_TRACE
 -D HXCPP_STACK_LINE
 -D message.reporting=pretty
-
-# Broadcast boot markers and the G2X boot log on UDP 4405 (tools/udp-log.ps1)
--D HXCPP_WIIU_UDP_LOG
-
-# Draw raw + mapped input values on the TV (uncomment when debugging input)
-# -D input_debug
 
 -cpp export
