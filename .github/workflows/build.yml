@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Release number, eg 2.20 (creates the wiiu-<version> release)'
-        required: true
-        default: '2.21'
+        description: 'Release number, eg 2.20 (creates wiiu-<version>). Leave "auto" to increment the latest wiiu-* release.'
+        required: false
+        default: 'auto'
 
 permissions:
   contents: write
@@ -86,11 +86,40 @@ jobs:
       - name: Move Wii U WUHB
         run: mv wiiuFiles/Main.wuhb wiiuFiles/${{ env.PROJECT_NAME }}.wuhb
 
+      - name: Compute next version
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_VERSION: ${{ github.event.inputs.version }}
+        run: |
+          if [ -n "$INPUT_VERSION" ] && [ "$INPUT_VERSION" != "auto" ]; then
+            echo "version=$INPUT_VERSION" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          latest=$(gh release list -R "${{ env.REPO_PATH }}" --limit 200 --json tagName --jq '.[].tagName' \
+            | sed -n 's/^wiiu-//p' \
+            | grep -E '^[0-9]+\.[0-9]+$' \
+            | sort -t. -k1,1n -k2,2n \
+            | tail -n1)
+
+          if [ -z "$latest" ]; then
+            next="2.20"
+          else
+            major=$(echo "$latest" | cut -d. -f1)
+            minor=$(echo "$latest" | cut -d. -f2)
+            next="${major}.$((minor + 1))"
+          fi
+
+          echo "Latest wiiu release version: ${latest:-none}"
+          echo "Next version: $next"
+          echo "version=$next" >> "$GITHUB_OUTPUT"
+
       - name: Publish The Release
         uses: softprops/action-gh-release@v2
         with:
-          name: "DELTASHIT Wii U ${{ github.event.inputs.version }}"
-          tag_name: "wiiu-${{ github.event.inputs.version }}"
+          name: "DELTASHIT Wii U ${{ steps.version.outputs.version }}"
+          tag_name: "wiiu-${{ steps.version.outputs.version }}"
           make_latest: true
           fail_on_unmatched_files: true
           #prerelease: false
