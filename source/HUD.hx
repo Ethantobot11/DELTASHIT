@@ -14,22 +14,27 @@ class HUD extends G2Group {
 
     public function new() {
         super();
+        final s = 3.0;
         background = new G2Sprite(0, 0);
-        background.makeGraphic(400, 20, 0xFF000000);
+        background.makeGraphic(G2.WIDTH, 20 * s, 0xFF000000);
         
-        healthCounter = new G2Text(16, 4, "20 / 20");
+        healthCounter = new G2Text(16 * s, 4 * s, "20 / 20");
+        healthCounter.scale.x = s; healthCounter.scale.y = s;
         healthCounter.setBorderStyle(0xFF808080, 1, SHADOW);
         
-        moneyCounter = new G2Text(-16, 2, "0");
+        moneyCounter = new G2Text(0, 2 * s, "0");
+        moneyCounter.scale.x = s; moneyCounter.scale.y = s;
         moneyCounter.setBorderStyle(0xFF808080, 1, SHADOW);
         moneyCounter.alignment = RIGHT;
         
-        healthIcon = new G2Sprite(4, healthCounter.y);
+        healthIcon = new G2Sprite(4 * s, healthCounter.y);
         healthIcon.loadGraphic("romfs:/assets/images/health.png");
+        healthIcon.scale.x = s; healthIcon.scale.y = s;
         
-        moneyIcon = new G2Sprite(400 - 12, moneyCounter.y);
+        moneyIcon = new G2Sprite(G2.WIDTH - 12 * s, moneyCounter.y);
         moneyIcon.loadGraphic("romfs:/assets/images/coin.png");
-        moneyCounter.x = moneyIcon.x - moneyCounter.width - 4;
+        moneyIcon.scale.x = s; moneyIcon.scale.y = s;
+        moneyCounter.x = moneyIcon.x - moneyCounter.width - 4 * s;
         
         add(background);
         add(healthIcon);
@@ -39,8 +44,9 @@ class HUD extends G2Group {
     }
 
     public function updateHUD(health:Int, money:Int) {
+        final s = 3.0;
         healthCounter.text = health + " / 20";
         moneyCounter.text = Std.string(money);
-        moneyCounter.x = moneyIcon.x - moneyCounter.width - 4;
+        moneyCounter.x = moneyIcon.x - moneyCounter.width - 4 * s;
     }
 }

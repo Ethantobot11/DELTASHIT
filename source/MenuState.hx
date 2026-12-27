@@ -26,33 +26,36 @@ class MenuState extends G2State
         music.looped = true;
         music.play();
 
-        var titleText1 = new G2Text(0, 30, "DELTARUNE : CHAPTER 7");
+        final s = 3.0;
+        var titleText1 = new G2Text(0, 30 * s, "DELTARUNE : CHAPTER 7");
+        titleText1.scale.x = s; titleText1.scale.y = s;
         titleText1.alignment = CENTER;
         titleText1.screenCenter(X);
         titleText1.bottom = false;
         add(titleText1);
 
-        titleText = new G2Text(0, 80, "HaxeFlixel\nTutorial\nGame");
+        titleText = new G2Text(0, 80 * s, "HaxeFlixel\nTutorial\nGame");
+        titleText.scale.x = s; titleText.scale.y = s;
         titleText.alignment = CENTER;
         titleText.screenCenter(X);
         titleText.bottom = false;
         add(titleText);
 
-        playButton = new G2UIButton(0, 180, 100, 30, "Play", clickPlay);
+        playButton = new G2UIButton(0, 180 * s, 100 * s, 30 * s, "Play", clickPlay);
         playButton.bottom = true;
         playButton.screenCenter(X);
-        playButton.x -= 110;
+        playButton.x -= 110 * s;
         add(playButton);
 
-        optionsButton = new G2UIButton(0, 180, 100, 30, "Options", clickOptions);
+        optionsButton = new G2UIButton(0, 180 * s, 100 * s, 30 * s, "Options", clickOptions);
         optionsButton.bottom = true;
         optionsButton.screenCenter(X);
         add(optionsButton);
 
-        creditButton = new G2UIButton(0, 180, 100, 30, "Credit", creditSwitch);
+        creditButton = new G2UIButton(0, 180 * s, 100 * s, 30 * s, "Credit", creditSwitch);
         creditButton.bottom = true;
         creditButton.screenCenter(X);
-        creditButton.x += 110;
+        creditButton.x += 110 * s;
         add(creditButton);
 
         super.create();

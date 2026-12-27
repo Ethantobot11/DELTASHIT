@@ -31,9 +31,10 @@ class Main {
         #if DISCORD_ALLOWED
         DiscordClient.prepare();
         #end
-        // 426x240 is 16:9 (like the TV and GamePad), so the game fills both
-        // screens at exactly 3x / 2x scale without letterboxing.
-        G2.init("DELTASHIT", 426, 240);
+        // Native Wii U resolution (TV 1280x720, GamePad 854x480) so touch
+        // coordinates map 1:1 to the logical screen and both screens share
+        // the same 16:9 space without 3DS-era letterboxing.
+        G2.init("DELTASHIT", 1280, 720);
         G2Game.start(new MenuState());
     }
 }

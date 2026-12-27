@@ -13,12 +13,14 @@ class CreditState extends G2State {
         DiscordClient.changePresence("a very awesome guy : Ethantobot", null);
         #end
 
-        var text2 = new G2Text(-600, 60, "Ethantobot");
+        final s = 3.0;
+        var text2 = new G2Text(0, 60 * s, "Ethantobot");
+        text2.scale.x = s; text2.scale.y = s;
         text2.alignment = CENTER;
         text2.screenCenter(X);
         add(text2);
         
-        backButton = new G2UIButton(0, 200, 100, 30, "back", backB);
+        backButton = new G2UIButton(0, 200 * s, 100 * s, 30 * s, "back", backB);
         backButton.bottom = true;
         backButton.screenCenter(X);
         add(backButton);

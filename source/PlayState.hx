@@ -35,6 +35,7 @@ class PlayState extends G2State {
 
         camera = new G2Camera();
         camera.bottom = false;
+        camera.zoom = 3;
         add(camera);
 
         music = G2.sound.load(AssetPaths.boxing_game__ogg);

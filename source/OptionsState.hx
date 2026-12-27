@@ -23,49 +23,54 @@ class OptionsState extends G2State {
         DiscordClient.changePresence("CURRENTLY CHANGING THE OPTIONS", null);
         #end
 
-        titleText = new G2Text(-600, 20, "Options");
+        final s = 3.0;
+
+        titleText = new G2Text(0, 20 * s, "Options");
+        titleText.scale.x = s; titleText.scale.y = s;
         titleText.alignment = CENTER;
         titleText.screenCenter(X);
         add(titleText);
 
-        volumeText = new G2Text(-600, titleText.y + 30, "Volume");
+        volumeText = new G2Text(0, titleText.y + 30 * s, "Volume");
+        volumeText.scale.x = s; volumeText.scale.y = s;
         volumeText.alignment = CENTER;
         volumeText.screenCenter(X);
         add(volumeText);
 
-        volumeDownButton = new G2UIButton(-600, volumeText.y + 30, 40, 30, "-", clickVolumeDown);
+        volumeDownButton = new G2UIButton(0, volumeText.y + 30 * s, 40 * s, 30 * s, "-", clickVolumeDown);
         volumeDownButton.screenCenter(X);
-        volumeDownButton.x -= 100;
+        volumeDownButton.x -= 100 * s;
         volumeDownButton.bottom = true;
         add(volumeDownButton);
 
-        volumeUpButton = new G2UIButton(-200, volumeText.y + 30, 40, 30, "+", clickVolumeUp);
+        volumeUpButton = new G2UIButton(0, volumeText.y + 30 * s, 40 * s, 30 * s, "+", clickVolumeUp);
         volumeUpButton.screenCenter(X);
-        volumeUpButton.x += 100;
+        volumeUpButton.x += 100 * s;
         volumeUpButton.bottom = true;
         add(volumeUpButton);
 
-        volumeBar = new G2Bar(volumeDownButton.x + 50, volumeDownButton.y, 320 - 140, 30);
+        volumeBar = new G2Bar(volumeDownButton.x + 50 * s, volumeDownButton.y, (320 - 140) * s, 30 * s);
         volumeBar.bottom = true;
         add(volumeBar);
 
-        volumeAmountText = new G2Text(-600, 0, "100%");
+        volumeAmountText = new G2Text(0, 0, "100%");
+        volumeAmountText.scale.x = s; volumeAmountText.scale.y = s;
         volumeAmountText.alignment = CENTER;
         volumeAmountText.screenCenter(X);
         volumeAmountText.bottom = true;
-        volumeAmountText.y = volumeBar.y + 5;
+        volumeAmountText.y = volumeBar.y + 5 * s;
         add(volumeAmountText);
 
-        clearDataButton = new G2UIButton(0, 200, 120, 30, "Clear Data", clickClearData);
+        clearDataButton = new G2UIButton(0, 200 * s, 120 * s, 30 * s, "Clear Data", clickClearData);
         clearDataButton.bottom = true;
         clearDataButton.screenCenter(X);
-        clearDataButton.x -= 70;
+        clearDataButton.x -= 70 * s;
         add(clearDataButton);
 
-        backButton = new G2UIButton(0, 200, 120, 30, "Back", clickBack);
+        backButton = new G2UIButton(0, 200 * s, 120 * s, 30 * s, "Back", clickBack);
         backButton.bottom = true;
         backButton.screenCenter(X);
-        backButton.x += 70;
+        backButton.x += 70 * s;
         add(backButton);
 
         updateVolume();

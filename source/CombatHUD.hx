@@ -55,10 +55,11 @@ class CombatHUD extends G2SubState
     var bulletTimer:Float = 0;
     var wait:Bool = true;
 
-    static inline var BOX_X:Float = 140;
-    static inline var BOX_Y:Float = 64;
-    static inline var BOX_W:Float = 120;
-    static inline var BOX_H:Float = 120;
+    static inline var S:Float = 3;
+    static inline var BOX_X:Float = 140 * S;
+    static inline var BOX_Y:Float = 64 * S;
+    static inline var BOX_W:Float = 120 * S;
+    static inline var BOX_H:Float = 120 * S;
 
     var vs_susie:G2Sound;
     var fledSound:G2Sound;
@@ -74,45 +75,49 @@ class CombatHUD extends G2SubState
         super(0xFF000000);
         wait = true;
         screenFlash = new G2Sprite(0, 0);
-        screenFlash.makeGraphic(400, 240, 0xFFFFFFFF);
+        screenFlash.makeGraphic(G2.WIDTH, G2.HEIGHT, 0xFFFFFFFF);
         screenFlash.alpha = 0;
         screenFlash.bottom = false;
 
-        playerSprite = new G2Sprite(48, 60);
+        playerSprite = new G2Sprite(48 * S, 60 * S);
         playerSprite.loadGraphic(AssetPaths.player__png);
         playerSprite.setSourceRect(0, 0, 19, 38);
         playerSprite.setFrame(5);
+        playerSprite.scale.x = S; playerSprite.scale.y = S;
         playerSprite.bottom = false;
         add(playerSprite);
 
-        enemySprite = new G2Sprite(268, 50);
+        enemySprite = new G2Sprite(268 * S, 50 * S);
         enemySprite.loadGraphic(AssetPaths.enemy__png);
         enemySprite.setSourceRect(0, 0, 21, 40);
         enemySprite.setFrame(4);
+        enemySprite.scale.x = S; enemySprite.scale.y = S;
         enemySprite.bottom = false;
         add(enemySprite);
 
-        playerHealthCounter = new G2Text(playerSprite.x, playerSprite.y + playerSprite.height + 100, "20 / 20");
+        playerHealthCounter = new G2Text(playerSprite.x, playerSprite.y + (playerSprite.height * S) + 100 * S, "20 / 20");
+        playerHealthCounter.scale.x = S; playerHealthCounter.scale.y = S;
         playerHealthCounter.alignment = CENTER;
         playerHealthCounter.bottom = false;
         add(playerHealthCounter);
 
-        enemyHealthBar = new G2Bar(0, 0, 210, -60);
+        enemyHealthBar = new G2Bar(0, 0, 210 * S, -60 * S);
         enemyHealthBar.min = 0; enemyHealthBar.max = 100; enemyHealthBar.value = 100;
         enemyHealthBar.bottom = false;
         add(enemyHealthBar);
 
-        spareBarGame = new G2Bar(0, 0, 210, -80);
+        spareBarGame = new G2Bar(0, 0, 210 * S, -80 * S);
         spareBarGame.min = 0; spareBarGame.max = 100; spareBarGame.value = 0;
         spareBarGame.bottom = false;
         add(spareBarGame);
 
-        tpBar = new G2Bar(0, 0, 110, -120);
+        tpBar = new G2Bar(0, 0, 110 * S, -120 * S);
         tpBar.min = 0; tpBar.max = 100; tpBar.value = 0;
         tpBar.bottom = false;
         add(tpBar);
 
-        tpText = new G2Text(tpBar.x, tpBar.y - 14, "TP: 0");
+        tpText = new G2Text(tpBar.x, tpBar.y - 14 * S, "TP: 0");
+        tpText.scale.x = S; tpText.scale.y = S;
         tpText.alignment = CENTER;
         tpText.bottom = false;
         add(tpText);
@@ -123,22 +128,22 @@ class CombatHUD extends G2SubState
         battleBox.visible = false;
         add(battleBox);
 
-        innerBox = new G2Sprite(BOX_X + 4, BOX_Y + 4);
-        innerBox.makeGraphic(BOX_W - 8, BOX_H - 8, 0xFF000000);
+        innerBox = new G2Sprite(BOX_X + 4 * S, BOX_Y + 4 * S);
+        innerBox.makeGraphic(BOX_W - 8 * S, BOX_H - 8 * S, 0xFF000000);
         innerBox.bottom = false;
         innerBox.visible = false;
         add(innerBox);
 
         soul = new G2Sprite(0, 0);
         soul.loadGraphic("romfs:/assets/images/pointer.png");
-        soul.scale.x = 0.6; soul.scale.y = 0.6;
+        soul.scale.x = 0.6 * S; soul.scale.y = 0.6 * S;
         soul.bottom = false;
         soul.visible = false;
         add(soul);
 
         ghostSoul = new G2Sprite(0, 0);
         ghostSoul.loadGraphic("romfs:/assets/images/pointer.png");
-        ghostSoul.scale.x = 0.6; ghostSoul.scale.y = 0.6;
+        ghostSoul.scale.x = 0.6 * S; ghostSoul.scale.y = 0.6 * S;
         ghostSoul.color = 0x80FFFFFF;
         ghostSoul.bottom = false;
         ghostSoul.visible = false;
@@ -152,6 +157,7 @@ class CombatHUD extends G2SubState
         for (d in damages) {
             d.color = 0xFFFFFFFF;
             d.setBorderStyle(0xFFFF0000, 1, SHADOW);
+            d.scale.x = S; d.scale.y = S;
             d.alignment = CENTER;
             d.visible = false;
             d.bottom = false;
@@ -162,13 +168,15 @@ class CombatHUD extends G2SubState
         for (b in spare) {
             b.color = 0xFFFFFF00;
             b.setBorderStyle(0xFF000000, 1, SHADOW);
+            b.scale.x = S; b.scale.y = S;
             b.alignment = CENTER;
             b.visible = false;
             b.bottom = false;
             add(b);
         }
 
-        results = new G2Text(200 - 108, 12, "");
+        results = new G2Text((200 - 108) * S, 12 * S, "");
+        results.scale.x = S; results.scale.y = S;
         results.alignment = CENTER;
         results.color = 0xFFFFFF00;
         results.setBorderStyle(0xFF808080, 1, SHADOW);
@@ -178,21 +186,23 @@ class CombatHUD extends G2SubState
 
         cursor = new G2Sprite(0, 0);
         cursor.loadGraphic("romfs:/assets/images/pointer.png");
+        cursor.scale.x = S; cursor.scale.y = S;
         cursor.bottom = true;
         cursor.visible = false;
         add(cursor);
 
         choices = new Map();
-        var buttonX:Float = 170;
-        var buttonY:Float = 20;
+        var buttonX:Float = 170 * S;
+        var buttonY:Float = 20 * S;
         choices[FIGHT] = new G2Text(buttonX, buttonY, "FIGHT");
-        choices[ACT]   = new G2Text(buttonX, buttonY + 30, "ACT");
-        choices[ITEM]  = new G2Text(buttonX, buttonY + 60, "ITEM");
-        choices[SPARE] = new G2Text(buttonX, buttonY + 90, "SPARE");
-        choices[FLEE]  = new G2Text(buttonX, buttonY + 120, "FLEE");
-        for (c in choices) { c.bottom = true; c.visible = false; add(c); }
+        choices[ACT]   = new G2Text(buttonX, buttonY + 30 * S, "ACT");
+        choices[ITEM]  = new G2Text(buttonX, buttonY + 60 * S, "ITEM");
+        choices[SPARE] = new G2Text(buttonX, buttonY + 90 * S, "SPARE");
+        choices[FLEE]  = new G2Text(buttonX, buttonY + 120 * S, "FLEE");
+        for (c in choices) { c.scale.x = S; c.scale.y = S; c.bottom = true; c.visible = false; add(c); }
 
-        combatText = new G2Text(10, 165, "");
+        combatText = new G2Text(10 * S, 165 * S, "");
+        combatText.scale.x = S; combatText.scale.y = S;
         combatText.bottom = true;
         combatText.visible = false;
         add(combatText);
@@ -216,8 +226,8 @@ class CombatHUD extends G2SubState
         innerBox.scale.x = s;  innerBox.scale.y = s;
         battleBox.x = cx - (BOX_W / 2) * s;
         battleBox.y = cy - (BOX_H / 2) * s;
-        innerBox.x = cx - ((BOX_W - 8) / 2) * s;
-        innerBox.y = cy - ((BOX_H - 8) / 2) * s;
+        innerBox.x = cx - ((BOX_W - 8 * S) / 2) * s;
+        innerBox.y = cy - ((BOX_H - 8 * S) / 2) * s;
     }
 
     function fadeMembers(v:Float)
@@ -253,14 +263,14 @@ class CombatHUD extends G2SubState
             enemySprite.setFrame(4);
         }
 
-        enemyHealthBar.x = enemySprite.x - 5;
-        enemyHealthBar.y = enemySprite.y + enemySprite.height + 6;
-        spareBarGame.x = enemySprite.x - 5;
-        spareBarGame.y = enemyHealthBar.y + 16;
-        tpBar.x = enemySprite.x - 5;
-        tpBar.y = spareBarGame.y + 16;
+        enemyHealthBar.x = enemySprite.x - 5 * S;
+        enemyHealthBar.y = enemySprite.y + (enemySprite.height * S) + 6 * S;
+        spareBarGame.x = enemySprite.x - 5 * S;
+        spareBarGame.y = enemyHealthBar.y + 16 * S;
+        tpBar.x = enemySprite.x - 5 * S;
+        tpBar.y = spareBarGame.y + 16 * S;
         tpText.x = tpBar.x;
-        tpText.y = tpBar.y - 14;
+        tpText.y = tpBar.y - 14 * S;
 
         wait = true;
         results.text = "";
@@ -334,8 +344,8 @@ class CombatHUD extends G2SubState
 
     function moveCursorToChoice()
     {
-        cursor.x = choices[selected].x - 22;
-        cursor.y = choices[selected].y + 2;
+        cursor.x = choices[selected].x - 22 * S;
+        cursor.y = choices[selected].y + 2 * S;
     }
 
     function makeChoice()
@@ -347,14 +357,15 @@ class CombatHUD extends G2SubState
                 for (i in 0...5) {
                     if (Math.random() < 0.85) {
                         totalDmg++;
-                        var dmgText = new G2Text(enemySprite.x + 2 + (i * 8), enemySprite.y + 4 - (i * 10), "5");
+                        var dmgText = new G2Text(enemySprite.x + 2 * S + (i * 8 * S), enemySprite.y + 4 * S - (i * 10 * S), "5");
+                        dmgText.scale.x = S; dmgText.scale.y = S;
                         dmgText.color = 0xFFFFFFFF;
                         dmgText.setBorderStyle(0xFFFF0000, 1, SHADOW);
                         dmgText.alignment = CENTER;
                         dmgText.bottom = false;
                         dmgText.alpha = 1;
                         add(dmgText);
-                        G2Tween.tweenObject(dmgText, {y: dmgText.y - 20, alpha: 0}, 0.8, {
+                        G2Tween.tweenObject(dmgText, {y: dmgText.y - 20 * S, alpha: 0}, 0.8, {
                             ease: G2Ease.CIRC_OUT,
                             onComplete: function() { remove(dmgText, true); }
                         });
@@ -365,8 +376,8 @@ class CombatHUD extends G2SubState
                     enemyHealth -= totalDmg;
                     if (enemyHealth < 0) enemyHealth = 0;
                     enemyHealthBar.value = (enemyHealth / enemyMaxHealth) * 100;
-                    G2Tween.tweenObject(enemySprite, {x: enemySprite.x + 4}, 0.1, {
-                        onComplete: function() { G2Tween.tweenObject(enemySprite, {x: enemySprite.x - 4}, 0.1); }
+                    G2Tween.tweenObject(enemySprite, {x: enemySprite.x + 4 * S}, 0.1, {
+                        onComplete: function() { G2Tween.tweenObject(enemySprite, {x: enemySprite.x - 4 * S}, 0.1); }
                     });
                 } else {
                     missSound.play();
@@ -382,7 +393,7 @@ class CombatHUD extends G2SubState
                 spareBar += 25;
                 if (spareBar > 100) spareBar = 100;
                 spareBarGame.value = spareBar;
-                spare[1].x = enemySprite.x + 2; spare[1].y = enemySprite.y + 4;
+                spare[1].x = enemySprite.x + 2 * S; spare[1].y = enemySprite.y + 4 * S;
                 spare[1].text = "ACTED!";
                 spare[1].alpha = 0; spare[1].visible = true;
                 G2Tween.tweenNumber(0, 1, 0.2, {ease: G2Ease.CIRC_INOUT, onComplete: doneSpareIn,
@@ -424,11 +435,12 @@ class CombatHUD extends G2SubState
             ease: G2Ease.CIRC_OUT,
             onUpdate: setBoxReveal,
             onComplete: function() {
-                var px = playerSprite.x + playerSprite.width / 2 - 5;
-                var py = playerSprite.y + playerSprite.height / 2 - 5;
+                final soulHalf = (16 * 0.6 * S) / 2;
+                var px = playerSprite.x + (playerSprite.width * S) / 2 - soulHalf;
+                var py = playerSprite.y + (playerSprite.height * S) / 2 - soulHalf;
                 soul.x = px; soul.y = py; soul.alpha = 1; soul.visible = true;
                 ghostSoul.x = px; ghostSoul.y = py; ghostSoul.visible = true;
-                G2Tween.tweenObject(soul, {x: BOX_X + BOX_W / 2 - 5, y: BOX_Y + BOX_H / 2 - 5}, 0.4, {
+                G2Tween.tweenObject(soul, {x: BOX_X + BOX_W / 2 - soulHalf, y: BOX_Y + BOX_H / 2 - soulHalf}, 0.4, {
                     ease: G2Ease.CUBE_OUT,
                     onComplete: function() { wait = false; }
                 });
@@ -439,15 +451,15 @@ class CombatHUD extends G2SubState
     function updateEnemyTurn(elapsed:Float)
     {
         turnTimer += elapsed; bulletTimer += elapsed;
-        var speed = 140.0 * elapsed;
+        var speed = 140.0 * S * elapsed;
         if (G2Input.keyHeld(G2Key.UP)) soul.y -= speed;
         if (G2Input.keyHeld(G2Key.DOWN)) soul.y += speed;
         if (G2Input.keyHeld(G2Key.LEFT)) soul.x -= speed;
         if (G2Input.keyHeld(G2Key.RIGHT)) soul.x += speed;
-        var soulW = 16 * 0.6;
-        var soulH = 16 * 0.6;
-        var minX = BOX_X + 4, maxX = BOX_X + BOX_W - 4 - soulW;
-        var minY = BOX_Y + 4, maxY = BOX_Y + BOX_H - 4 - soulH;
+        var soulW = 16 * 0.6 * S;
+        var soulH = 16 * 0.6 * S;
+        var minX = BOX_X + 4 * S; var maxX = BOX_X + BOX_W - 4 * S - soulW;
+        var minY = BOX_Y + 4 * S; var maxY = BOX_Y + BOX_H - 4 * S - soulH;
         if (soul.x < minX) soul.x = minX; if (soul.x > maxX) soul.x = maxX;
         if (soul.y < minY) soul.y = minY; if (soul.y > maxY) soul.y = maxY;
         ghostSoul.x += (soul.x - ghostSoul.x) * 0.15;
@@ -463,12 +475,12 @@ class CombatHUD extends G2SubState
 
         for (b in bullets.members) {
             if (b.exists) {
-                b.y += 90 * elapsed;
-                b.x += Math.sin(b.y * 0.08 + turnTimer) * 50 * elapsed;
+                b.y += 90 * S * elapsed;
+                b.x += Math.sin(b.y * 0.08 / S + turnTimer) * 50 * S * elapsed;
                 var dx = ghostSoul.x - b.x;
                 var dy = ghostSoul.y - b.y;
                 var dist = Math.sqrt(dx * dx + dy * dy);
-                if (dist < 18 && dist > 6 && tp < 100) {
+                if (dist < 18 * S && dist > 6 * S && tp < 100) {
                     tp += 2;
                     if (tp > 100) tp = 100;
                     updateTP();
@@ -490,9 +502,9 @@ class CombatHUD extends G2SubState
     function spawnBullet()
     {
         var b:G2Sprite = cast bullets.recycle(G2Sprite);
-        b.makeGraphic(8, 8, 0xFFFFFFFF);
-        b.x = BOX_X + 4 + Math.random() * (BOX_W - 12);
-        b.y = BOX_Y + 4;
+        b.makeGraphic(8 * S, 8 * S, 0xFFFFFFFF);
+        b.x = BOX_X + 4 * S + Math.random() * (BOX_W - 12 * S);
+        b.y = BOX_Y + 4 * S;
         b.bottom = false;
         b.exists = true; b.visible = true;
     }
@@ -511,8 +523,9 @@ class CombatHUD extends G2SubState
         battleState = 0; wait = true;
         for (b in bullets.members) b.exists = false;
 
-        var px = playerSprite.x + playerSprite.width / 2 - 5;
-        var py = playerSprite.y + playerSprite.height / 2 - 5;
+        final soulHalf = (16 * 0.6 * S) / 2;
+        var px = playerSprite.x + (playerSprite.width * S) / 2 - soulHalf;
+        var py = playerSprite.y + (playerSprite.height * S) / 2 - soulHalf;
         G2Tween.tweenObject(soul, {x: px, y: py}, 0.4, {
             ease: G2Ease.CUBE_IN,
             onComplete: function() {
