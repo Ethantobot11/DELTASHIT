@@ -33,7 +33,7 @@ jobs:
 
       - name: Install system deps
         run: |
-          apt-get update && apt-get install -y build-essential git wget curl make python3
+          apt-get update && apt-get install -y build-essential git wget curl make python3 zip
           dkp-pacman -S --noconfirm --needed libogc libfat-ogc wii-sdl2 wii-sdl2_image wii-sdl2_mixer
 
       - name: Set up haxelib (hxcpp-wiiu + G2X-Wii)
@@ -50,22 +50,34 @@ jobs:
           export DEVKITPPC=${DEVKITPRO}/devkitPPC
           export PATH=${DEVKITPPC}/bin:${DEVKITPRO}/tools/bin:$PATH
           haxe build.hxml
-          ls -lh export/Main.dol
+          cp export/Main.dol DELTASHIT.dol
+          ls -lh DELTASHIT.dol
 
       - name: Build Wii WAD (trucha template + make_wad.py)
         run: |
           wget -q https://github.com/Wii-Mini-Hacking/hbc/releases/download/v1.1.5/Open_HBC_1.1.5_LULZ.wad -O template.wad
-          python3 tools/make_wad.py template.wad export/Main.dol DELTASHIT.wad 0001000144454C54
+          python3 tools/make_wad.py template.wad DELTASHIT.dol DELTASHIT.wad 0001000144454C54
           ls -lh DELTASHIT.wad
+
+      - name: Package Homebrew Channel app (boot.dol + icon.png + meta.xml)
+        run: |
+          mkdir -p hbc/${PROJECT_NAME}
+          cp DELTASHIT.dol hbc/${PROJECT_NAME}/boot.dol
+          cp resources/wii/icon.png hbc/${PROJECT_NAME}/icon.png
+          sed "s|<version>0.1</version>|<version>${{ github.event.inputs.version }}</version>|" \
+            resources/wii/meta.xml > hbc/${PROJECT_NAME}/meta.xml
+          (cd hbc && zip -r ../DELTASHIT-wii.zip ${PROJECT_NAME})
+          ls -la hbc/${PROJECT_NAME}
 
       - name: Upload Artifact
         uses: actions/upload-artifact@main
         with:
           name: WiiBuild
           path: |
-            export/Main.dol
-            export/Main.elf
+            DELTASHIT.dol
             DELTASHIT.wad
+            DELTASHIT-wii.zip
+            export/Main.elf
           if-no-files-found: error
 
       - name: Publish The Release
@@ -76,5 +88,6 @@ jobs:
           make_latest: true
           fail_on_unmatched_files: true
           files: |
-            export/Main.dol
+            DELTASHIT.dol
             DELTASHIT.wad
+            DELTASHIT-wii.zip
