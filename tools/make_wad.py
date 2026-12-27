@@ -85,7 +85,8 @@ def _state_to_bytes(s):
     return bytes(out)
 
 def _bytes_to_state(b):
-    return [[b[4*c + r] for r in range(4)] for c in range(4)]
+    # AES state is indexed [row][col], input block is column-major.
+    return [[b[4*c + r] for c in range(4)] for r in range(4)]
 
 def _add_round_key(s, w, r):
     for c in range(4):
@@ -158,10 +159,12 @@ def aes_cbc(key, iv, data, decrypt):
         if decrypt:
             plain = _decrypt_block(w, block)
             out += bytes(a ^ b for a, b in zip(plain, prev))
+            prev = block
         else:
             xored = bytes(a ^ b for a, b in zip(block, prev))
-            out += _encrypt_block(w, xored)
-        prev = block
+            enc = _encrypt_block(w, xored)
+            out += enc
+            prev = enc
     return bytes(out)
 
 # ---------------- WAD helpers ----------------
