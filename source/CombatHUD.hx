@@ -54,6 +54,7 @@ class CombatHUD extends G2SubState
     var turnTimer:Float = 0;
     var bulletTimer:Float = 0;
     var wait:Bool = true;
+    var grazeCounts:Array<{b:G2Sprite, c:Int}>;
 
     static inline var S:Float = 3;
     static inline var BOX_X:Float = 140 * S;
@@ -246,6 +247,7 @@ class CombatHUD extends G2SubState
         this.finished = false;
         this.spareBar = 0;
         this.tp = 0;
+        this.grazeCounts = [];
         updatePlayerHealth();
         updateTP();
 
@@ -351,6 +353,7 @@ class CombatHUD extends G2SubState
     function makeChoice()
     {
         cursor.visible = false;
+        for (c in choices) c.visible = false;
         switch (selected) {
             case FIGHT:
                 var totalDmg = 0;
@@ -439,7 +442,9 @@ class CombatHUD extends G2SubState
                 var px = playerSprite.x + (playerSprite.width * S) / 2 - soulHalf;
                 var py = playerSprite.y + (playerSprite.height * S) / 2 - soulHalf;
                 soul.x = px; soul.y = py; soul.alpha = 1; soul.visible = true;
-                ghostSoul.x = px; ghostSoul.y = py; ghostSoul.visible = true;
+                ghostSoul.x = px; ghostSoul.y = py; ghostSoul.visible = false;
+                ghostSoul.color = 0xFFFFFFFF;
+                grazeCounts = [];
                 G2Tween.tweenObject(soul, {x: BOX_X + BOX_W / 2 - soulHalf, y: BOX_Y + BOX_H / 2 - soulHalf}, 0.4, {
                     ease: G2Ease.CUBE_OUT,
                     onComplete: function() { wait = false; }
@@ -462,8 +467,8 @@ class CombatHUD extends G2SubState
         var minY = BOX_Y + 4 * S; var maxY = BOX_Y + BOX_H - 4 * S - soulH;
         if (soul.x < minX) soul.x = minX; if (soul.x > maxX) soul.x = maxX;
         if (soul.y < minY) soul.y = minY; if (soul.y > maxY) soul.y = maxY;
-        ghostSoul.x += (soul.x - ghostSoul.x) * 0.15;
-        ghostSoul.y += (soul.y - ghostSoul.y) * 0.15;
+        ghostSoul.x = soul.x;
+        ghostSoul.y = soul.y;
 
         if (bulletTimer > 0.3) {
             bulletTimer = 0;
@@ -473,19 +478,44 @@ class CombatHUD extends G2SubState
             }
         }
 
+        var grazingAny = false;
         for (b in bullets.members) {
             if (b.exists) {
+                var spriteB:G2Sprite = cast b;
                 b.y += 90 * S * elapsed;
                 b.x += Math.sin(b.y * 0.08 / S + turnTimer) * 50 * S * elapsed;
-                var dx = ghostSoul.x - b.x;
-                var dy = ghostSoul.y - b.y;
+                var dx = soul.x - b.x;
+                var dy = soul.y - b.y;
                 var dist = Math.sqrt(dx * dx + dy * dy);
-                if (dist < 18 * S && dist > 6 * S && tp < 100) {
-                    tp += 2;
-                    if (tp > 100) tp = 100;
-                    updateTP();
+                final grazeOuter = 20 * S;
+                final grazeInner = 7 * S;
+                if (dist < grazeOuter && dist > grazeInner) {
+                    grazingAny = true;
+                    // Count how many times we've grazed this specific bullet.
+                    var grazeCount = 0;
+                    if (grazeCounts != null) {
+                        for (g in grazeCounts) {
+                            if (g.b == spriteB) { grazeCount = g.c; break; }
+                        }
+                    }
+                    // New bullet graze starts white and gives more TP; repeated
+                    // graze on the same bullet gives less TP and turns redder.
+                    final gain = Std.int(Math.max(0, 2 - grazeCount));
+                    if (gain > 0 && tp < 100) {
+                        tp += gain;
+                        if (tp > 100) tp = 100;
+                        updateTP();
+                    }
+                    if (grazeCounts != null) {
+                        var found = false;
+                        for (g in grazeCounts) { if (g.b == spriteB) { g.c = grazeCount + 1; found = true; break; } }
+                        if (!found) grazeCounts.push({b: spriteB, c: 1});
+                    }
+                    // White on first graze, increasingly red as graze count rises.
+                    final redness = Std.int(Math.min(255, grazeCount * 80));
+                    final greenBlue = 255 - redness;
+                    ghostSoul.color = (0xFF << 24) | (0xFF << 16) | (greenBlue << 8) | greenBlue;
                     ghostSoul.alpha = 1;
-                    G2Tween.tweenObject(ghostSoul, {alpha: 0.5}, 0.2, {ease: G2Ease.LINEAR});
                 }
 
                 if (G2.overlaps(soul, b)) { 
@@ -495,6 +525,7 @@ class CombatHUD extends G2SubState
                 if (b.y > BOX_Y + BOX_H) b.exists = false;
             }
         }
+        ghostSoul.visible = grazingAny;
         
         if (turnTimer >= 4.5) endEnemyTurn();
     }
