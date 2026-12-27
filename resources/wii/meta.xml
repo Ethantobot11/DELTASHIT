@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<app version="1">
+	<name>DELTASHIT</name>
+	<coder>Ethantobot</coder>
+	<version>0.1</version>
+	<release_date>20261227</release_date>
+	<short_description>A Deltarune-like fangame for the Wii</short_description>
+	<long_description>DELTASHIT on the Nintendo Wii, built with Haxe, hxcpp and G2X-Wii.</long_description>
+</app>
