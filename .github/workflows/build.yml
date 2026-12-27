@@ -92,6 +92,8 @@ jobs:
           name: "DELTASHIT Wii U ${{ github.event.inputs.version }}"
           tag_name: "wiiu-${{ github.event.inputs.version }}"
           make_latest: true
+          overwrite_files: false
+          fail_on_unmatched_files: true
           #prerelease: false
           files: |
             buildFiles/*.cia
