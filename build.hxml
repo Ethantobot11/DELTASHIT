@@ -26,6 +26,6 @@
 -D HXCPP_WIIU_UDP_LOG
 
 # Draw raw + mapped input values on the TV (uncomment when debugging input)
-# -D input_debug
+-D input_debug
 
 -cpp export
