@@ -14,8 +14,8 @@ import g2x.G2State;
    DELTASHIT/Logs/cpp_crash.log.
 **/
 class CrashHandler {
-    private static var baseDir:String = "fs:/vol/external01/DELTASHIT";
-    private static var logsDir:String = "fs:/vol/external01/DELTASHIT/Logs";
+    private static var baseDir:String = "sd:/apps/DELTASHIT";
+    private static var logsDir:String = "sd:/apps/DELTASHIT/Logs";
 
     private static var logPath:String = null;
 
@@ -39,15 +39,18 @@ class CrashHandler {
     }
 
     public static function init() {
-        try {
-            if (!FileSystem.isDirectory(baseDir)) FileSystem.createDirectory(baseDir);
-            if (!FileSystem.isDirectory(logsDir)) FileSystem.createDirectory(logsDir);
-        } catch (e:Dynamic) {
-            trace("CRITICAL: Failed to initialize CrashHandler files: " + e);
+        // Only touch the filesystem when the Wii SD/USB FAT volume is mounted
+        // (libogc's mkdir() crashes when the "sd:" device doesn't exist).
+        if (wii.Storage.hasSd()) {
+            try {
+                if (!FileSystem.isDirectory(baseDir)) FileSystem.createDirectory(baseDir);
+                if (!FileSystem.isDirectory(logsDir)) FileSystem.createDirectory(logsDir);
+            } catch (e:Dynamic) {
+                trace("CRITICAL: Failed to initialize CrashHandler files: " + e);
+            }
+            logPath = logsDir + '/session_' + fileStamp() + '.log';
+            appendGeneralLog(stamp() + ' [INFO] G2 Engine Wii Haxe session started\n');
         }
-
-        logPath = logsDir + '/session_' + fileStamp() + '.log';
-        appendGeneralLog(stamp() + ' [INFO] G2 Engine Wii U Haxe session started\n');
 
         originalTrace = haxe.Log.trace;
         haxe.Log.trace = function(v:Dynamic, ?infos:haxe.PosInfos) {
