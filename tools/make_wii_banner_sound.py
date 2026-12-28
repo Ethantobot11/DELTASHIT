@@ -169,14 +169,24 @@ def extract_u8_files(data, root_off, base):
     return files
 
 
+# The Wii Menu's banner sound buffer only accepts a small sound (a 3 s clip
+# at 32 kHz ADPCM is 55 KB and makes the channel fail to boot). Keep the BNS
+# under 32 KB: 1.5 s = 48000 samples -> ~27.5 KB.
+MAX_SAMPLES = 48000
+
+
 def patch_bannerapp(bannerapp_path, wav_path):
     rate, samples = read_wav(wav_path)
     samples = resample_linear(samples, rate, 32000)
-    # short fades so the loop/end does not click
-    fade = min(64, len(samples) // 8)
-    for i in range(fade):
-        samples[i] = int(samples[i] * i / fade)
-        samples[-1 - i] = int(samples[-1 - i] * i / fade)
+    if len(samples) > MAX_SAMPLES:
+        samples = samples[:MAX_SAMPLES]
+    # fade in (10 ms) and out (150 ms) so the cut/end does not click
+    fade_in = min(320, len(samples) // 8)
+    fade_out = min(4800, len(samples) // 3)
+    for i in range(fade_in):
+        samples[i] = int(samples[i] * i / fade_in)
+    for i in range(fade_out):
+        samples[-1 - i] = int(samples[-1 - i] * i / fade_out)
     sound = bns(32000, samples)
 
     d = bytearray(open(bannerapp_path, "rb").read())
