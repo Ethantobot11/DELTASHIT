@@ -18,6 +18,21 @@ import sys
 
 def read_wav(path):
     d = open(path, "rb").read()
+    if d[:4] != b"RIFF":
+        # Not a WAV (e.g. .ogg song): let ffmpeg decode it to 16-bit PCM WAV.
+        import shutil
+        import subprocess
+        import tempfile
+        ffmpeg = shutil.which("ffmpeg")
+        if not ffmpeg:
+            raise SystemExit("%s: not a WAV and ffmpeg was not found on PATH" % path)
+        tmp = os.path.join(tempfile.gettempdir(), "bootsound_%d.wav" % os.getpid())
+        subprocess.check_call([ffmpeg, "-y", "-loglevel", "error", "-i", path,
+                               "-ac", "1", "-ar", "48000", "-c:a", "pcm_s16le", tmp])
+        try:
+            return read_wav(tmp)
+        finally:
+            os.remove(tmp)
     if d[:4] != b"RIFF" or d[8:12] != b"WAVE":
         raise SystemExit("%s: not a RIFF WAVE file" % path)
     pos = 12
@@ -62,30 +77,50 @@ def resample_linear(samples, src_rate, dst_rate):
     return out
 
 
-def convert(wav_path, out_path):
+def convert(wav_path, out_path, start=0.0, seconds=0.0, loop=False):
     rate, samples = read_wav(wav_path)
     samples = resample_linear(samples, rate, 48000)
+    start_n = max(0, int(round(start * 48000)))
+    samples = samples[start_n:]
+    if seconds and seconds > 0:
+        samples = samples[:int(round(seconds * 48000))]
     fade = min(96, len(samples) // 8)
-    for i in range(fade):
-        samples[i] = int(samples[i] * i / fade)
-        samples[-1 - i] = int(samples[-1 - i] * i / fade)
+    if not loop:
+        for i in range(fade):
+            samples[i] = int(samples[i] * i / fade)
+            samples[-1 - i] = int(samples[-1 - i] * i / fade)
     pcm = bytearray()
     for s in samples:
-        b = struct.pack(">hh", s, s)  # left = right
-        pcm += b
-    # type 0 (no loop), loop_start 0
+        pcm += struct.pack(">hh", s, s)  # left = right
+    # type 2 = loop forever from loop_start (sample index), 0 = play once
     with open(out_path, "wb") as f:
-        f.write(struct.pack(">II", 0, 0))
+        f.write(struct.pack(">II", 2 if loop else 0, 0))
         f.write(pcm)
-    print("wrote %s: %d samples (%.2f s), %d bytes"
-          % (out_path, len(samples), len(samples) / 48000.0, len(pcm) + 8))
+    print("wrote %s: %d samples (%.2f s, %s), %d bytes"
+          % (out_path, len(samples), len(samples) / 48000.0,
+             "looping" if loop else "one-shot", len(pcm) + 8))
 
 
 def main():
     here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    wav = sys.argv[1] if len(sys.argv) > 1 else os.path.join(here, "resources", "audio.wav")
-    out = sys.argv[2] if len(sys.argv) > 2 else os.path.join(here, "resources", "wup", "bootSound.btsnd")
-    convert(wav, out)
+    args = sys.argv[1:]
+    start = 0.0
+    seconds = 0.0
+    loop = False
+    pos = []
+    i = 0
+    while i < len(args):
+        if args[i] == "--seconds":
+            seconds = float(args[i + 1]); i += 2
+        elif args[i] == "--start":
+            start = float(args[i + 1]); i += 2
+        elif args[i] == "--loop":
+            loop = True; i += 1
+        else:
+            pos.append(args[i]); i += 1
+    wav = pos[0] if len(pos) > 0 else os.path.join(here, "resources", "audio.wav")
+    out = pos[1] if len(pos) > 1 else os.path.join(here, "resources", "wup", "bootSound.btsnd")
+    convert(wav, out, start, seconds, loop)
 
 
 if __name__ == "__main__":
