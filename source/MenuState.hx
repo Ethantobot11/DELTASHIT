@@ -1,26 +1,32 @@
-package;
+﻿package;
 
 import g2x.G2;
 import g2x.G2Sound;
 import g2x.G2UIButton;
 import g2x.G2Text;
 import g2x.G2State;
+import g2x.G2Input;
 
 class MenuState extends G2State
 {
     public static var shittaleversion:String = 'DELTARUNE';
-    
+
     var playButton:G2UIButton;
     var creditButton:G2UIButton;
     var titleText:G2Text;
     var optionsButton:G2UIButton;
     var music:G2Sound;
+    var buttons:Array<G2UIButton> = [];
+    var hintText:G2Text;
+    var selected:Int = 0;
 
     override public function create()
     {
         #if DISCORD_ALLOWED
         DiscordClient.changePresence("WHOA SINCE WHEN THERE A MENU AND DISCORD RPC HERE ?", null);
         #end
+
+        OptionsState.loadSettings();
 
         music = G2.sound.load(AssetPaths.AUDIO_STORY__ogg);
         music.looped = true;
@@ -58,7 +64,55 @@ class MenuState extends G2State
         creditButton.x += 110 * s;
         add(creditButton);
 
+        buttons = [playButton, optionsButton, creditButton];
+        selected = 0;
+        updateFocus();
+
+        hintText = new G2Text(0, 228 * s, "");
+        hintText.alignment = CENTER;
+        hintText.screenCenter(X);
+        hintText.color = 0xFF808080;
+        hintText.bottom = false;
+        add(hintText);
+        updateHint();
+
         super.create();
+    }
+
+    function updateHint()
+    {
+        if (OptionsState.wiimoteHorizontal)
+            hintText.text = "D-Pad: Select   2: Confirm   1: Back   -: Quit";
+        else
+            hintText.text = "D-Pad/Point: Select   2/A: Confirm   -: Quit";
+        hintText.screenCenter(X);
+    }
+
+    function updateFocus()
+    {
+        for (i in 0...buttons.length) buttons[i].focused = (i == selected);
+    }
+
+    override public function update(delta:Int)
+    {
+        // "-" quits back to the Homebrew Channel / Wii Menu (launched from
+        // HBC there is no HOME exit path to the system menu).
+        if (G2Input.keyPressed(G2Key.SELECT)) {
+            G2.exitGame();
+            return;
+        }
+        var n = buttons.length;
+        if (n > 0) {
+            if (G2Input.keyPressed(G2Key.LEFT)) {
+                selected = (selected + n - 1) % n;
+                updateFocus();
+            }
+            if (G2Input.keyPressed(G2Key.RIGHT)) {
+                selected = (selected + 1) % n;
+                updateFocus();
+            }
+        }
+        super.update(delta);
     }
 
     function clickPlay()

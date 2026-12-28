@@ -1,9 +1,10 @@
-package;
+﻿package;
 
 import g2x.G2State;
 import g2x.G2Text;
 import g2x.G2UIButton;
 import g2x.G2;
+import g2x.G2Input;
 
 class CreditState extends G2State {
     var backButton:G2UIButton;
@@ -23,9 +24,18 @@ class CreditState extends G2State {
         backButton = new G2UIButton(0, 200 * s, 100 * s, 30 * s, "back", backB);
         backButton.bottom = true;
         backButton.screenCenter(X);
+        backButton.focused = true;
         add(backButton);
 
         super.create();
+    }
+
+    override public function update(delta:Int) {
+        if (G2Input.keyPressed(G2Key.B) || G2Input.keyPressed(G2Key.SELECT)) {
+            backB();
+            return;
+        }
+        super.update(delta);
     }
 
     function backB() {

@@ -1,10 +1,11 @@
-package;
+﻿package;
 
 import g2x.G2State;
 import g2x.G2Text;
 import g2x.G2Sprite;
 import g2x.G2UIButton;
 import g2x.G2;
+import g2x.G2Input;
 
 class GameOverState extends G2State {
     var titleText:G2Text;
@@ -59,7 +60,16 @@ class GameOverState extends G2State {
         mainMenuButton = new G2UIButton(0, 200 * s, 100 * s, 30 * s, "Main Menu", switchToMainMenu);
         mainMenuButton.bottom = true;
         mainMenuButton.screenCenter(X);
+        mainMenuButton.focused = true;
         add(mainMenuButton);
+    }
+
+    override public function update(delta:Int) {
+        if (G2Input.keyPressed(G2Key.B) || G2Input.keyPressed(G2Key.SELECT)) {
+            switchToMainMenu();
+            return;
+        }
+        super.update(delta);
     }
 
     function checkHighscore(score:Int):Int {

@@ -45,6 +45,7 @@ class CombatHUD extends G2SubState
     var choices:Map<Choice, G2Text>;
     var selected:Choice;
     var combatText:G2Text;
+    var hintText:G2Text;
 
     var spareBar:Int;
     var tp:Int = 0;
@@ -207,6 +208,13 @@ class CombatHUD extends G2SubState
         combatText.bottom = true;
         combatText.visible = false;
         add(combatText);
+
+        hintText = new G2Text(10 * S, 230 * S, "");
+        hintText.scale.x = 1.0; hintText.scale.y = 1.0;
+        hintText.color = 0xFF808080;
+        hintText.bottom = true;
+        hintText.visible = false;
+        add(hintText);
         add(screenFlash);
 
         vs_susie = G2.sound.load(AssetPaths.vs_susie__ogg); vs_susie.looped = true;
@@ -277,6 +285,8 @@ class CombatHUD extends G2SubState
         wait = true;
         results.text = "";
         combatText.text = "What will you do?";
+        hintText.text = "D-Pad: Select    2/A: Confirm    1/B: Back";
+        hintText.visible = true;
 
         selected = FIGHT;
         moveCursorToChoice();
@@ -328,7 +338,7 @@ class CombatHUD extends G2SubState
     {
         var up = G2Input.keyPressed(G2Key.UP);
         var down = G2Input.keyPressed(G2Key.DOWN);
-        var fire = G2Input.keyPressed(G2Key.A | G2Key.B | G2Key.START);
+        var fire = G2Input.keyPressed(G2Key.A | G2Key.START);
 
         if (fire) { selectSound.play(); makeChoice(); }
         else if (up || down) {
@@ -430,6 +440,7 @@ class CombatHUD extends G2SubState
         // when the player turn comes back.
         combatText.text = "";
         combatText.visible = false;
+        hintText.visible = false;
 
         battleBox.visible = true;
         innerBox.visible = true;
@@ -573,6 +584,8 @@ class CombatHUD extends G2SubState
                         moveCursorToChoice();
                         combatText.text = "What will you do?";
                         combatText.visible = true;
+                        hintText.text = "D-Pad: Select    2/A: Confirm    1/B: Back";
+                        hintText.visible = true;
                         wait = false;
                     }
                 });
