@@ -5,6 +5,7 @@ package citro.backend;
  * romfs:/ paths are redirected to the extracted asset folder on the SD card
  * (sdmc:/3ds/DELTASHIT/assets/...).
  */
+@:cppInclude("3ds.h")
 class CitroFile {
 	public static inline var SD_ROOT:String = "sdmc:/3ds/DELTASHIT/";
 
