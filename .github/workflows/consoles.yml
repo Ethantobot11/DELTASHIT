@@ -82,7 +82,7 @@ jobs:
       - name: Install System Dependencies (Wii U)
         if: inputs.name == 'Wii U'
         run: |
-          apt-get update && apt-get install -y build-essential git wget curl make
+          apt-get update && apt-get install -y build-essential git wget curl make python3 default-jre-headless zip unzip
 
       - name: Install Console Toolchains & Dependencies
         run: |
@@ -240,6 +240,13 @@ jobs:
 
           haxe build.hxml
           make wuhb
+          # Installable WUP title (WUP Installer GX2 / NUSspli) with the fixed meta TGAs
+          wget -q https://raw.githubusercontent.com/ihaveamac/nuspacker/master/NUSPacker.jar -O NUSPacker.jar
+          make wup NUSPACKER="java -jar $(pwd)/NUSPacker.jar"
+          mkdir -p wup_zip/0005000014d3b500
+          cp export/wup_out/* wup_zip/0005000014d3b500/
+          (cd wup_zip && zip -r ../DELTASHIT-WUP.zip 0005000014d3b500)
+          ls -lh export/Main.wuhb DELTASHIT-WUP.zip
 
       - name: Archive and Upload Workspace for Inspection (Wii U)
         if: always() && inputs.name == 'Wii U'

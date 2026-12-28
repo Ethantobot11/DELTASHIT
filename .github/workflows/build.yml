@@ -54,7 +54,9 @@ jobs:
             os: ubuntu-latest
             buildArgs: "wiiu -D final -D cafe"
             artifactName: WiiUBuild
-            artifactPath: "export/Main.wuhb"
+            artifactPath: |
+              export/Main.wuhb
+              DELTASHIT-WUP.zip
     uses: ./.github/workflows/consoles.yml
     with:
       name: ${{ matrix.name }}
@@ -63,8 +65,14 @@ jobs:
       artifactName: ${{ matrix.artifactName }}
       artifactPath: ${{ matrix.artifactPath }}
 
+  Build-Wii:
+    name: Wii (DOL + WAD + HBC zip)
+    uses: ./.github/workflows/wii.yml
+    with:
+      version: ${{ github.event.inputs.version || 'auto' }}
+
   Releaser:
-    needs: [get-commit-hash, Build-Consoles]
+    needs: [get-commit-hash, Build-Consoles, Build-Wii]
     runs-on: ubuntu-latest
     permissions: write-all
     steps:
@@ -85,6 +93,12 @@ jobs:
 
       - name: Move Wii U WUHB
         run: mv wiiuFiles/Main.wuhb wiiuFiles/${{ env.PROJECT_NAME }}.wuhb
+
+      - name: Download Wii Build
+        uses: actions/download-artifact@main
+        with:
+          name: WiiBuild
+          path: wiiFiles/
 
       - name: Compute next version
         id: version
@@ -118,7 +132,7 @@ jobs:
       - name: Publish The Release
         uses: softprops/action-gh-release@v2
         with:
-          name: "DELTASHIT Wii U ${{ steps.version.outputs.version }}"
+          name: "DELTASHIT ${{ steps.version.outputs.version }} (3DS / Wii U / Wii)"
           tag_name: "wiiu-${{ steps.version.outputs.version }}"
           make_latest: true
           fail_on_unmatched_files: true
@@ -126,3 +140,7 @@ jobs:
           files: |
             buildFiles/*.cia
             wiiuFiles/*.wuhb
+            wiiuFiles/DELTASHIT-WUP.zip
+            wiiFiles/DELTASHIT.dol
+            wiiFiles/DELTASHIT.wad
+            wiiFiles/DELTASHIT-wii.zip

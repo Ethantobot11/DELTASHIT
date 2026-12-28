@@ -1,0 +1,103 @@
+name: Build Wii (DOL + WAD)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release number, eg 0.1 (creates the wii-<version> release)'
+        required: false
+        default: '0.1'
+  workflow_call:
+    inputs:
+      version:
+        description: 'Version label used for the release and meta.xml'
+        required: false
+        type: string
+        default: '0.1'
+
+permissions:
+  contents: write
+
+env:
+  PROJECT_NAME: DELTASHIT
+
+jobs:
+  build-wii:
+    name: Build Wii
+    runs-on: ubuntu-latest
+    container:
+      image: devkitpro/devkitppc:latest
+    steps:
+      - name: Checkout (wii branch)
+        uses: actions/checkout@main
+        with:
+          ref: wii
+
+      - name: Setup Haxe
+        uses: krdlab/setup-haxe@master
+        with:
+          haxe-version: 4.3.6
+
+      - name: Install system deps
+        run: |
+          apt-get update && apt-get install -y build-essential git wget curl make python3 python3-pip zip
+          python3 -m pip install --break-system-packages --quiet cryptography
+          dkp-pacman -S --noconfirm --needed libogc libfat-ogc wii-sdl2 wii-sdl2_image wii-sdl2_mixer
+
+      - name: Set up haxelib (hxcpp-wiiu + G2X-Wii)
+        run: |
+          haxelib setup .haxelib
+          haxelib git hxcpp https://github.com/Ethantobot11/hxcpp-wiiu --quiet
+          (cd .haxelib/hxcpp/git/tools/hxcpp && haxe compile.hxml)
+          (cd .haxelib/hxcpp/git/tools/run && haxe compile.hxml)
+          haxelib git g2x https://github.com/Ethantobot11/G2X-Wii --quiet
+
+      - name: Build Wii DOL
+        run: |
+          export DEVKITPRO=/opt/devkitpro
+          export DEVKITPPC=${DEVKITPRO}/devkitPPC
+          export PATH=${DEVKITPPC}/bin:${DEVKITPRO}/tools/bin:$PATH
+          haxe build.hxml
+          cp export/Main.dol DELTASHIT.dol
+          ls -lh DELTASHIT.dol
+
+      - name: Build Wii WAD (trucha template + make_wad.py)
+        run: |
+          wget -q https://github.com/Wii-Mini-Hacking/hbc/releases/download/v1.1.5/Open_HBC_1.1.5_LULZ.wad -O template.wad
+          python3 tools/make_wad.py template.wad DELTASHIT.dol DELTASHIT.wad 0001000144454C54 resources/wii/bannerapp.bin
+          ls -lh DELTASHIT.wad
+
+      - name: Package Homebrew Channel app (boot.dol + icon.png + meta.xml + assets)
+        run: |
+          mkdir -p hbc/${PROJECT_NAME}
+          cp DELTASHIT.dol hbc/${PROJECT_NAME}/boot.dol
+          cp resources/wii/icon.png hbc/${PROJECT_NAME}/icon.png
+          cp -r assets/romfs/assets hbc/${PROJECT_NAME}/assets
+          sed "s|<version>0.1</version>|<version>${{ inputs.version }}</version>|" \
+            resources/wii/meta.xml > hbc/${PROJECT_NAME}/meta.xml
+          (cd hbc && zip -r ../DELTASHIT-wii.zip ${PROJECT_NAME})
+          ls -la hbc/${PROJECT_NAME}
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@main
+        with:
+          name: WiiBuild
+          path: |
+            DELTASHIT.dol
+            DELTASHIT.wad
+            DELTASHIT-wii.zip
+            export/Main.elf
+          if-no-files-found: error
+
+      - name: Publish The Release
+        if: github.event_name == 'workflow_dispatch'
+        uses: softprops/action-gh-release@v2
+        with:
+          name: "DELTASHIT Wii ${{ inputs.version }}"
+          tag_name: "wii-${{ inputs.version }}"
+          make_latest: true
+          fail_on_unmatched_files: true
+          files: |
+            DELTASHIT.dol
+            DELTASHIT.wad
+            DELTASHIT-wii.zip
