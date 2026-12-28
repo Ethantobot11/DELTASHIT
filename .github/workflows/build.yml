@@ -70,6 +70,7 @@ jobs:
     uses: ./.github/workflows/wii.yml
     with:
       version: ${{ github.event.inputs.version || 'auto' }}
+      publish_release: false
 
   Releaser:
     needs: [get-commit-hash, Build-Consoles, Build-Wii]
