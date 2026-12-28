@@ -92,7 +92,12 @@ jobs:
           path: wiiuFiles/
 
       - name: Move Wii U WUHB
-        run: mv wiiuFiles/Main.wuhb wiiuFiles/${{ env.PROJECT_NAME }}.wuhb
+        run: |
+          if [ -f wiiuFiles/Main.wuhb ]; then
+            mv wiiuFiles/Main.wuhb wiiuFiles/${{ env.PROJECT_NAME }}.wuhb
+          else
+            mv wiiuFiles/export/Main.wuhb wiiuFiles/${{ env.PROJECT_NAME }}.wuhb
+          fi
 
       - name: Download Wii Build
         uses: actions/download-artifact@main
