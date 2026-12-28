@@ -7,6 +7,10 @@ on:
         description: 'Release number, eg 0.1 (creates the wii-<version> release)'
         required: false
         default: '0.1'
+      publish_release:
+        description: 'Publish a wii-<version> release'
+        type: boolean
+        default: true
   workflow_call:
     inputs:
       version:
@@ -14,6 +18,11 @@ on:
         required: false
         type: string
         default: '0.1'
+      publish_release:
+        description: 'Publish a wii-<version> release'
+        required: false
+        type: boolean
+        default: true
 
 permissions:
   contents: write
@@ -90,7 +99,7 @@ jobs:
           if-no-files-found: error
 
       - name: Publish The Release
-        if: github.event_name == 'workflow_dispatch'
+        if: inputs.publish_release
         uses: softprops/action-gh-release@v2
         with:
           name: "DELTASHIT Wii ${{ inputs.version }}"
