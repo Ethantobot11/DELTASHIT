@@ -1,17 +1,20 @@
 #!/usr/bin/env python3
 """Normalise the Wii U channel meta TGAs for NUSPacker / the Home Menu.
 
-The Wii U Home Menu shows "???" and "the software's data is corrupted" when
-the meta TGAs do not have the exact layout it expects:
-  iconTex.tga      128x128  32-bit BGRA  (descriptor 0x28, TGA 2.0 footer)
-  bootTvTex.tga    1280x720 24-bit BGR   (descriptor 0x20, TGA 2.0 footer)
-  bootDrcTex.tga   854x480  24-bit BGR   (descriptor 0x20, TGA 2.0 footer)
-  bootLogoTex.tga  170x42   32-bit BGRA  (descriptor 0x28, TGA 2.0 footer)
+The Wii U Home Menu shows "???" and a "?" icon (and "data corrupted" when
+launching) unless the meta TGAs match the layout its decoder expects:
+  iconTex.tga      128x128  32-bit BGRA, bottom-left origin (descriptor 0x08)
+  bootTvTex.tga    1280x720 24-bit BGR,  bottom-left origin (descriptor 0x00)
+  bootDrcTex.tga   854x480  24-bit BGR,  bottom-left origin (descriptor 0x00)
+  bootLogoTex.tga  170x42   32-bit BGRA, bottom-left origin (descriptor 0x08)
+plus the 26-byte TGA 2.0 footer. Top-left origin TGAs (descriptor bit 0x20)
+are rejected by the console (the same reason the old Deltarune-SDL WUP
+showed "???" and a "?" icon).
 
 This script converts existing uncompressed TGAs in place (drops the alpha
-channel for the 24-bit boot images, fixes the descriptor and appends the
-TGA 2.0 footer) and creates bootLogoTex.tga from iconTex.tga if it is
-missing. No external dependencies.
+channel for the 24-bit boot images, flips top-left rows to bottom-left,
+fixes the descriptor and appends the TGA 2.0 footer) and creates
+bootLogoTex.tga from iconTex.tga if it is missing. No external deps.
 
 Usage: fix_wup_tga.py <meta-dir>
 """
@@ -41,9 +44,18 @@ def read_tga(path):
     return w, h, bpp, desc, data[off:off + n]
 
 
-def write_tga(path, w, h, bpp, desc, pixels):
+def to_bottom_up(w, h, bpp, desc, pixels):
+    """Return rows ordered bottom-to-top (TGA bottom-left origin)."""
+    if not (desc & 0x20):
+        return pixels  # already bottom-left
+    stride = w * (bpp // 8)
+    return b"".join(pixels[y * stride:(y + 1) * stride] for y in range(h - 1, -1, -1))
+
+
+def write_tga(path, w, h, bpp, pixels):
+    # Bottom-left origin, 8 alpha bits for 32-bit images, none for 24-bit.
+    desc = 0x08 if bpp == 32 else 0x00
     header = struct.pack("<BBBHHBHHHHBB", 0, 0, 2, 0, 0, 0, 0, 0, w, h, bpp, desc)
-    # Header is 18 bytes: 1+1+1+2+2+1+2+2+2+2+1+1 = 18
     assert len(header) == 18
     with open(path, "wb") as f:
         f.write(header)
@@ -85,37 +97,41 @@ def scale_nearest(w, h, bpp, pixels, tw, th):
 
 
 def fix(meta_dir):
-    # iconTex.tga: 128x128, 32-bit BGRA, top-left origin + 8 alpha bits
+    # iconTex.tga: 128x128, 32-bit BGRA, bottom-left origin
     p = os.path.join(meta_dir, "iconTex.tga")
     w, h, bpp, desc, px = read_tga(p)
     if (w, h) != (128, 128):
         raise SystemExit("iconTex.tga: expected 128x128, got %dx%d" % (w, h))
+    px = to_bottom_up(w, h, bpp, desc, px)
     icon = to_bgra(w, h, bpp, px)
-    write_tga(p, 128, 128, 32, 0x28, icon)
-    print("fixed iconTex.tga (128x128, 32-bit)")
+    write_tga(p, 128, 128, 32, icon)
+    print("fixed iconTex.tga (128x128, 32-bit, bottom-left)")
 
-    # bootTvTex.tga: 1280x720, 24-bit BGR
+    # bootTvTex.tga: 1280x720, 24-bit BGR, bottom-left origin
     p = os.path.join(meta_dir, "bootTvTex.tga")
     w, h, bpp, desc, px = read_tga(p)
     if (w, h) != (1280, 720):
         raise SystemExit("bootTvTex.tga: expected 1280x720, got %dx%d" % (w, h))
-    write_tga(p, 1280, 720, 24, 0x20, to_bgr(w, h, bpp, px))
-    print("fixed bootTvTex.tga (1280x720, 24-bit)")
+    px = to_bottom_up(w, h, bpp, desc, px)
+    write_tga(p, 1280, 720, 24, to_bgr(w, h, bpp, px))
+    print("fixed bootTvTex.tga (1280x720, 24-bit, bottom-left)")
 
-    # bootDrcTex.tga: 854x480, 24-bit BGR
+    # bootDrcTex.tga: 854x480, 24-bit BGR, bottom-left origin
     p = os.path.join(meta_dir, "bootDrcTex.tga")
     w, h, bpp, desc, px = read_tga(p)
     if (w, h) != (854, 480):
         raise SystemExit("bootDrcTex.tga: expected 854x480, got %dx%d" % (w, h))
-    write_tga(p, 854, 480, 24, 0x20, to_bgr(w, h, bpp, px))
-    print("fixed bootDrcTex.tga (854x480, 24-bit)")
+    px = to_bottom_up(w, h, bpp, desc, px)
+    write_tga(p, 854, 480, 24, to_bgr(w, h, bpp, px))
+    print("fixed bootDrcTex.tga (854x480, 24-bit, bottom-left)")
 
-    # bootLogoTex.tga: 170x42, 32-bit BGRA; generate from the icon if missing
+    # bootLogoTex.tga: 170x42, 32-bit BGRA, bottom-left origin
     p = os.path.join(meta_dir, "bootLogoTex.tga")
     if os.path.isfile(p):
         w, h, bpp, desc, px = read_tga(p)
         if (w, h) != (170, 42):
             raise SystemExit("bootLogoTex.tga: expected 170x42, got %dx%d" % (w, h))
+        px = to_bottom_up(w, h, bpp, desc, px)
         logo = to_bgra(w, h, bpp, px)
     else:
         side = 42
@@ -127,9 +143,9 @@ def fix(meta_dir):
             di = (y * 170 + x0) * 4
             canvas[di:di + side * 4] = row
         logo = bytes(canvas)
-        print("created bootLogoTex.tga (170x42, 32-bit) from iconTex.tga")
-    write_tga(p, 170, 42, 32, 0x28, logo)
-    print("fixed bootLogoTex.tga (170x42, 32-bit)")
+        print("created bootLogoTex.tga (170x42, 32-bit, bottom-left) from iconTex.tga")
+    write_tga(p, 170, 42, 32, logo)
+    print("fixed bootLogoTex.tga (170x42, 32-bit, bottom-left)")
 
 
 def main():

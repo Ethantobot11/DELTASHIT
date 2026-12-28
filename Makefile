@@ -83,7 +83,7 @@ RPX_NAME   ?= app.rpx
 WUP_DIR    := $(BUILD)/wup
 WUP_OUT    := $(BUILD)/wup_out
 
-GROUP_ID   := $(shell echo $(TITLE_ID) | cut -c11-14)
+GROUP_ID   := 0000$(shell echo $(TITLE_ID) | cut -c11-14)
 
 wup: rpx content
 	rm -rf $(WUP_DIR) $(WUP_OUT)
