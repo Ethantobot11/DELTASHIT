@@ -92,7 +92,7 @@ wup: rpx content
 	cp -r $(CONTENT)/* $(WUP_DIR)/content/
 	cp -f $(RESOURCES)/wup/*.tga $(WUP_DIR)/meta/
 	[ ! -f $(RESOURCES)/wup/bootSound.btsnd ] || cp -f $(RESOURCES)/wup/bootSound.btsnd $(WUP_DIR)/meta/
-	cp -f $(RESOURCES)/wup/preview.jpg $(WUP_DIR)/meta/
+	[ ! -f $(RESOURCES)/wup/bootMovie.h264 ] || cp -f $(RESOURCES)/wup/bootMovie.h264 $(WUP_DIR)/meta/
 	python3 tools/fix_wup_tga.py $(WUP_DIR)/meta
 	sed -e 's/@TITLE_ID@/$(TITLE_ID)/g' -e 's/@GROUP_ID@/$(GROUP_ID)/g' -e 's/@APP_NAME@/$(APP_NAME)/g' -e 's/@APP_SHORT@/$(APP_SHORT)/g' $(RESOURCES)/wup/meta.xml > $(WUP_DIR)/meta/meta.xml
 	sed -e 's/@TITLE_ID@/$(TITLE_ID)/g' -e 's/@GROUP_ID@/$(GROUP_ID)/g' $(RESOURCES)/wup/app.xml > $(WUP_DIR)/code/app.xml
