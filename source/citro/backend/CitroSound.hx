@@ -3,6 +3,7 @@ package citro.backend;
 #if (!wiiu || !cafe)
 import citro.CitroG;
 import citro.CitroG.VoidPtr;
+import citro.backend.CitroFile;
 @:headerInclude("3ds.h")
 @:headerInclude("cwav.h")
 class CitroSound {
@@ -16,7 +17,7 @@ class CitroSound {
     private var wasPlaying:Bool = false;
 
     public function new(path:String) {
-        this.path = path;
+        this.path = CitroFile.resolve(path);
         this.cwavPtr = null;
     }
 

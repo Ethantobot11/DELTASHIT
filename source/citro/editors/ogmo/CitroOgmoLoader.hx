@@ -1,6 +1,7 @@
 package citro.editors.ogmo;
 
 import citro.object.CitroTilemap;
+import citro.backend.CitroFile;
 import haxe.xml.Parser;
 import haxe.xml.Access;
 #if sys
@@ -14,6 +15,7 @@ class CitroOgmoLoader {
     var _xml:Xml;
     var _fastXml:Access;
     public function new(LevelData:String) {
+        LevelData = CitroFile.resolve(LevelData);
         var str:String = "";
         #if sys
         if (FileSystem.exists(LevelData)) {

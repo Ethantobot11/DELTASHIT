@@ -1,6 +1,7 @@
 package citro.object;
 
 import citro.backend.CitroColor;
+import citro.backend.CitroFile;
 
 using StringTools;
 
@@ -174,6 +175,7 @@ class CitroText extends CitroObject {
 	 * @param path The file path to use, also make sure it's converted to BCFNT.
 	 */
 	public function loadFont(path:String):Bool {
+		path = CitroFile.resolve(path);
 		var success = false;
 		if (CitroG.caches.cache.exists(path)) {
 			untyped __cpp__('

@@ -3,6 +3,7 @@ package citro.object;
 #if (!wiiu || !cafe)
 
 import citro.CitroG;
+import citro.backend.CitroFile;
 import citro.backend.CitroColor;
 
 @:headerCode('
@@ -63,6 +64,7 @@ class CitroSprite extends CitroObject {
     }
 
     public function loadGraphic(file:String, ?frameWidth:Float = 0, ?frameHeight:Float = 0):Bool {
+        file = CitroFile.resolve(file);
         if (CitroG.caches.exists(file)) {
             var cachedPtr = CitroG.caches.get(file);
             if (cachedPtr != null) {

@@ -1,6 +1,7 @@
 package citro.editors.ogmo;
 
 import citro.object.CitroTilemap;
+import citro.backend.CitroFile;
 import haxe.Json;
 #if sys
 import sys.io.File;
@@ -14,6 +15,8 @@ class CitroOgmo3Loader {
     public var level:Dynamic;
 
     public function new(projectDataPath:String, levelDataPath:String) {
+        projectDataPath = CitroFile.resolve(projectDataPath);
+        levelDataPath = CitroFile.resolve(levelDataPath);
         trace("[CitroOgmo3Loader] new() START");
         var rawProjectText = "";
         var rawLevelText = "";

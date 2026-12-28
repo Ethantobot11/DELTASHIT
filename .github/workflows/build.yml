@@ -43,7 +43,7 @@ jobs:
             os: ubuntu-latest
             buildArgs: "3ds -D haxe3ds -D final"
             artifactName: 3DSBuild
-            artifactPath: "buildFiles/*.cia"
+            artifactPath: "buildFiles/*.cia\nbuildFiles/*.3dsx\nbuildFiles/3dsx-assets.zip"
           - name: Wii U
             os: ubuntu-latest
             buildArgs: "wiiu -D final -D cafe"
@@ -69,7 +69,9 @@ jobs:
           path: buildFiles/
 
       - name: Move 3DS CIA
-        run: mv buildFiles/output.cia buildFiles/${{ env.PROJECT_NAME }}.cia
+        run: |
+          mv buildFiles/output.cia buildFiles/${{ env.PROJECT_NAME }}.cia
+          [ ! -f buildFiles/output.3dsx ] || mv buildFiles/output.3dsx buildFiles/${{ env.PROJECT_NAME }}.3dsx
 
       - name: Download Wii U Build
         uses: actions/download-artifact@main
@@ -89,4 +91,6 @@ jobs:
           #prerelease: false
           files: |
             buildFiles/*.cia
+            buildFiles/*.3dsx
+            buildFiles/3dsx-assets.zip
             wiiuFiles/*.wuhb

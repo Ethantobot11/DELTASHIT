@@ -202,6 +202,38 @@ jobs:
 
           haxelib run haxe3ds -c -Dnx -Dno_pch
 
+      - name: Build 3DSX alongside the CIA (3DS)
+        if: inputs.name == 'Nintendo 3DS'
+        run: |
+          export DEVKITPRO=/opt/devkitpro
+          export DEVKITARM=${DEVKITPRO}/devkitARM
+          export PATH=${DEVKITARM}/bin:${DEVKITPRO}/tools/bin:$PATH
+          export CXX=arm-none-eabi-g++ CC=arm-none-eabi-gcc AR=arm-none-eabi-ar RANLIB=arm-none-eabi-ranlib
+          cp buildFiles/output.cia /tmp/output.cia
+          python3 - <<'PY'
+          import json
+          p = '3dsSettings.json'
+          with open(p) as f:
+              cfg = json.load(f)
+          cfg['settings']['compileAsCIA'] = False
+          with open(p, 'w') as f:
+              json.dump(cfg, f, indent=4)
+          PY
+          haxelib run haxe3ds -c -Dnx -Dno_pch || true
+          cp /tmp/output.cia buildFiles/output.cia
+          python3 - <<'PY'
+          import os, zipfile
+          root = 'assets/romfs'
+          out = 'buildFiles/3dsx-assets.zip'
+          with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:
+              for base, dirs, files in os.walk(os.path.join(root, 'assets')):
+                  for f in files:
+                      p = os.path.join(base, f)
+                      z.write(p, os.path.relpath(p, root))
+          print('wrote', out, os.path.getsize(out))
+          PY
+          ls -la buildFiles
+
       - name: Verify RomFS Inside Built CIA (3DS)
         if: always() && inputs.name == 'Nintendo 3DS'
         run: |

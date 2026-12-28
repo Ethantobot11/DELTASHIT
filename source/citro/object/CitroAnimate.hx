@@ -7,6 +7,7 @@ import citro.object.CitroSprite;
 import citro.object.CitroObject;
 import citro.object.CitroAtlas;
 import citro.CitroG;
+import citro.backend.CitroFile;
 
 using StringTools;
 
@@ -44,6 +45,7 @@ class CitroAnimate extends CitroObject {
     }
 
     function loadCEA(ceaFile:String, defaultAnim:String):Void {
+        ceaFile = CitroFile.resolve(ceaFile);
         if (atlasSprite != null) { atlasSprite.destroy(); atlasSprite = null; }
         frames = new Map();
         animations = new Map();
