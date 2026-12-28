@@ -111,6 +111,18 @@ class MenuState extends G2State
                 selected = (selected + 1) % n;
                 updateFocus();
             }
+            // Pointer hover moves the selection to the hovered button, so A/2
+            // confirms the hovered one instead of the previously selected one.
+            if (G2Input.touched) {
+                for (i in 0...n) {
+                    var b = buttons[i];
+                    if (G2Input.touchX >= b.x && G2Input.touchX <= b.x + b.width &&
+                        G2Input.touchY >= b.y && G2Input.touchY <= b.y + b.height) {
+                        if (selected != i) { selected = i; updateFocus(); }
+                        break;
+                    }
+                }
+            }
         }
         super.update(delta);
     }

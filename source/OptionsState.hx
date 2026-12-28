@@ -100,7 +100,7 @@ class OptionsState extends G2State {
         backButton.x += 70 * s;
         add(backButton);
 
-        hintText = new G2Text(0, 232 * s, "Left/Right: Select    2/A: Confirm    1/B: Back");
+        hintText = new G2Text(0, 244 * s, "Left/Right: Select    2/A: Confirm    1/B: Back");
         hintText.alignment = CENTER;
         hintText.screenCenter(X);
         hintText.color = 0xFF808080;
@@ -133,6 +133,16 @@ class OptionsState extends G2State {
             if (G2Input.keyPressed(G2Key.RIGHT)) {
                 selected = (selected + 1) % n;
                 updateFocus();
+            }
+            if (G2Input.touched) {
+                for (i in 0...n) {
+                    var b = buttons[i];
+                    if (G2Input.touchX >= b.x && G2Input.touchX <= b.x + b.width &&
+                        G2Input.touchY >= b.y && G2Input.touchY <= b.y + b.height) {
+                        if (selected != i) { selected = i; updateFocus(); }
+                        break;
+                    }
+                }
             }
         }
         if (G2Input.keyPressed(G2Key.B) || G2Input.keyPressed(G2Key.SELECT)) {
