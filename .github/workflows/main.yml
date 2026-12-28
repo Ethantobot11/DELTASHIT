@@ -212,7 +212,11 @@ jobs:
 
       - name: Move Wii U Files
         run: |
-          mv /home/runner/wiiu/Main.wuhb /home/runner/DELTASHIT.wuhb
+          if [ -f /home/runner/wiiu/Main.wuhb ]; then
+            mv /home/runner/wiiu/Main.wuhb /home/runner/DELTASHIT.wuhb
+          else
+            mv /home/runner/wiiu/export/Main.wuhb /home/runner/DELTASHIT.wuhb
+          fi
           mv /home/runner/wiiu/DELTASHIT-WUP.zip /home/runner/DELTASHIT-WUP.zip
 
       - name: Download Wii Build
