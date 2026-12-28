@@ -91,6 +91,7 @@ wup: rpx content
 	cp $(RPX) $(WUP_DIR)/code/$(RPX_NAME)
 	cp -r $(CONTENT)/* $(WUP_DIR)/content/
 	cp -f $(RESOURCES)/wup/*.tga $(WUP_DIR)/meta/
+	python3 tools/fix_wup_tga.py $(WUP_DIR)/meta
 	sed -e 's/@TITLE_ID@/$(TITLE_ID)/g' -e 's/@GROUP_ID@/$(GROUP_ID)/g' -e 's/@APP_NAME@/$(APP_NAME)/g' -e 's/@APP_SHORT@/$(APP_SHORT)/g' $(RESOURCES)/wup/meta.xml > $(WUP_DIR)/meta/meta.xml
 	sed -e 's/@TITLE_ID@/$(TITLE_ID)/g' -e 's/@GROUP_ID@/$(GROUP_ID)/g' $(RESOURCES)/wup/app.xml > $(WUP_DIR)/code/app.xml
 	sed -e 's/@GROUP_ID@/$(GROUP_ID)/g' -e 's/@RPX_NAME@/$(RPX_NAME)/g' $(RESOURCES)/wup/cos.xml > $(WUP_DIR)/code/cos.xml
