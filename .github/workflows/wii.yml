@@ -60,11 +60,12 @@ jobs:
           python3 tools/make_wad.py template.wad DELTASHIT.dol DELTASHIT.wad 0001000144454C54 resources/wii/bannerapp.bin
           ls -lh DELTASHIT.wad
 
-      - name: Package Homebrew Channel app (boot.dol + icon.png + meta.xml)
+      - name: Package Homebrew Channel app (boot.dol + icon.png + meta.xml + assets)
         run: |
           mkdir -p hbc/${PROJECT_NAME}
           cp DELTASHIT.dol hbc/${PROJECT_NAME}/boot.dol
           cp resources/wii/icon.png hbc/${PROJECT_NAME}/icon.png
+          cp -r assets/romfs/assets hbc/${PROJECT_NAME}/assets
           sed "s|<version>0.1</version>|<version>${{ github.event.inputs.version }}</version>|" \
             resources/wii/meta.xml > hbc/${PROJECT_NAME}/meta.xml
           (cd hbc && zip -r ../DELTASHIT-wii.zip ${PROJECT_NAME})
