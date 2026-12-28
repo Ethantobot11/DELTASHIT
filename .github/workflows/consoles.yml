@@ -219,7 +219,7 @@ jobs:
           with open(p, 'w') as f:
               json.dump(cfg, f, indent=4)
           PY
-          haxelib run haxe3ds -c -Dnx -Dno_pch || true
+          haxelib run haxe3ds -c || true
           cp /tmp/output.cia buildFiles/output.cia
           python3 - <<'PY'
           import os, zipfile
