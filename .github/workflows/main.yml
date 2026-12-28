@@ -116,6 +116,7 @@ jobs:
     uses: ./.github/workflows/wii.yml
     with:
       version: 'auto'
+      publish_release: false
 
   Releaser:
     needs: [get-commit-hash,build,Build-Consoles,Build-WiiU,Build-Wii]
