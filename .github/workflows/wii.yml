@@ -7,6 +7,13 @@ on:
         description: 'Release number, eg 0.1 (creates the wii-<version> release)'
         required: false
         default: '0.1'
+  workflow_call:
+    inputs:
+      version:
+        description: 'Version label used for the release and meta.xml'
+        required: false
+        type: string
+        default: '0.1'
 
 permissions:
   contents: write
@@ -66,7 +73,7 @@ jobs:
           cp DELTASHIT.dol hbc/${PROJECT_NAME}/boot.dol
           cp resources/wii/icon.png hbc/${PROJECT_NAME}/icon.png
           cp -r assets/romfs/assets hbc/${PROJECT_NAME}/assets
-          sed "s|<version>0.1</version>|<version>${{ github.event.inputs.version }}</version>|" \
+          sed "s|<version>0.1</version>|<version>${{ inputs.version }}</version>|" \
             resources/wii/meta.xml > hbc/${PROJECT_NAME}/meta.xml
           (cd hbc && zip -r ../DELTASHIT-wii.zip ${PROJECT_NAME})
           ls -la hbc/${PROJECT_NAME}
@@ -83,10 +90,11 @@ jobs:
           if-no-files-found: error
 
       - name: Publish The Release
+        if: github.event_name == 'workflow_dispatch'
         uses: softprops/action-gh-release@v2
         with:
-          name: "DELTASHIT Wii ${{ github.event.inputs.version }}"
-          tag_name: "wii-${{ github.event.inputs.version }}"
+          name: "DELTASHIT Wii ${{ inputs.version }}"
+          tag_name: "wii-${{ inputs.version }}"
           make_latest: true
           fail_on_unmatched_files: true
           files: |
