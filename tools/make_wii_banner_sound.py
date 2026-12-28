@@ -6,7 +6,11 @@ BNS is the Wii banner sound format (DSP-ADPCM, mono, 32 kHz by default).
 The WAV can be any PCM16 mono/stereo file; it is resampled to 32 kHz mono.
 
 Usage:
-  make_wii_banner_sound.py [input.wav] [bannerapp.bin]
+  make_wii_banner_sound.py [input] [bannerapp.bin] [--seconds 1.5] [--start 0]
+
+`input` can be a PCM16 WAV or any audio file ffmpeg understands (e.g. an
+.ogg song). The clip is trimmed to 1.5 s by default because the Wii Menu
+banner sound buffer is small; pass --seconds 0 to keep the whole clip.
 """
 import hashlib
 import os
@@ -16,6 +20,21 @@ import sys
 # ------------------------------------------------------------------ WAV ----
 def read_wav(path):
     d = open(path, "rb").read()
+    if d[:4] != b"RIFF":
+        # Not a WAV (e.g. .ogg song): let ffmpeg decode it to 16-bit PCM WAV.
+        import shutil
+        import subprocess
+        import tempfile
+        ffmpeg = shutil.which("ffmpeg")
+        if not ffmpeg:
+            raise SystemExit("%s: not a WAV and ffmpeg was not found on PATH" % path)
+        tmp = os.path.join(tempfile.gettempdir(), "bootsound_%d.wav" % os.getpid())
+        subprocess.check_call([ffmpeg, "-y", "-loglevel", "error", "-i", path,
+                               "-ac", "1", "-ar", "32000", "-c:a", "pcm_s16le", tmp])
+        try:
+            return read_wav(tmp)
+        finally:
+            os.remove(tmp)
     if d[:4] != b"RIFF" or d[8:12] != b"WAVE":
         raise SystemExit("%s: not a RIFF WAVE file" % path)
     pos = 12
@@ -170,16 +189,18 @@ def extract_u8_files(data, root_off, base):
 
 
 # The Wii Menu's banner sound buffer only accepts a small sound (a 3 s clip
-# at 32 kHz ADPCM is 55 KB and makes the channel fail to boot). Keep the BNS
-# under 32 KB: 1.5 s = 48000 samples -> ~27.5 KB.
-MAX_SAMPLES = 48000
+# at 32 kHz ADPCM is 55 KB and makes the channel fail to boot in Dolphin).
+# Keep the BNS under 32 KB by default: 1.5 s = 48000 samples -> ~27.5 KB.
+MAX_SECONDS = 1.5
 
 
-def patch_bannerapp(bannerapp_path, wav_path):
+def patch_bannerapp(bannerapp_path, wav_path, start=0.0, seconds=MAX_SECONDS):
     rate, samples = read_wav(wav_path)
     samples = resample_linear(samples, rate, 32000)
-    if len(samples) > MAX_SAMPLES:
-        samples = samples[:MAX_SAMPLES]
+    start_n = max(0, int(round(start * 32000)))
+    samples = samples[start_n:]
+    if seconds and seconds > 0:
+        samples = samples[:int(round(seconds * 32000))]
     # fade in (10 ms) and out (150 ms) so the cut/end does not click
     fade_in = min(320, len(samples) // 8)
     fade_out = min(4800, len(samples) // 3)
@@ -215,9 +236,21 @@ def patch_bannerapp(bannerapp_path, wav_path):
 
 def main():
     here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    wav = sys.argv[1] if len(sys.argv) > 1 else os.path.join(here, "resources", "audio.wav")
-    bannerapp = sys.argv[2] if len(sys.argv) > 2 else os.path.join(here, "resources", "wii", "bannerapp.bin")
-    patch_bannerapp(bannerapp, wav)
+    args = sys.argv[1:]
+    start = 0.0
+    seconds = MAX_SECONDS
+    pos = []
+    i = 0
+    while i < len(args):
+        if args[i] == "--seconds":
+            seconds = float(args[i + 1]); i += 2
+        elif args[i] == "--start":
+            start = float(args[i + 1]); i += 2
+        else:
+            pos.append(args[i]); i += 1
+    wav = pos[0] if len(pos) > 0 else os.path.join(here, "resources", "audio.wav")
+    bannerapp = pos[1] if len(pos) > 1 else os.path.join(here, "resources", "wii", "bannerapp.bin")
+    patch_bannerapp(bannerapp, wav, start, seconds)
 
 
 if __name__ == "__main__":
