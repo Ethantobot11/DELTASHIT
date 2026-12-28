@@ -107,8 +107,18 @@ jobs:
       artifactName: ${{ matrix.artifactName }}
       artifactPath: ${{ matrix.artifactPath }}
 
+  Build-WiiU:
+    name: Wii U (WUHB + WUP)
+    uses: ./.github/workflows/wiiu.yml
+
+  Build-Wii:
+    name: Wii (DOL + WAD + HBC zip)
+    uses: ./.github/workflows/wii.yml
+    with:
+      version: 'auto'
+
   Releaser:
-    needs: [get-commit-hash,build]
+    needs: [get-commit-hash,build,Build-Consoles,Build-WiiU,Build-Wii]
     runs-on: ubuntu-latest
     permissions: write-all
     steps:
@@ -191,8 +201,31 @@ jobs:
           name: 3DSBuild
           path: /buildFiles/
 
-      - name: Move iOS File
+      - name: Move 3DS CIA
         run: mv /buildFiles/*.cia /buildFiles/DELTASHIT.cia
+
+      - name: Download Wii U Build
+        uses: actions/download-artifact@main
+        with:
+          name: WiiUBuild
+          path: /home/runner/wiiu
+
+      - name: Move Wii U Files
+        run: |
+          mv /home/runner/wiiu/Main.wuhb /home/runner/DELTASHIT.wuhb
+          mv /home/runner/wiiu/DELTASHIT-WUP.zip /home/runner/DELTASHIT-WUP.zip
+
+      - name: Download Wii Build
+        uses: actions/download-artifact@main
+        with:
+          name: WiiBuild
+          path: /home/runner/wii
+
+      - name: Move Wii Files
+        run: |
+          mv /home/runner/wii/DELTASHIT.dol /home/runner/DELTASHIT.dol
+          mv /home/runner/wii/DELTASHIT.wad /home/runner/DELTASHIT.wad
+          mv /home/runner/wii/DELTASHIT-wii.zip /home/runner/DELTASHIT-wii.zip
 
       - name: Publish The Release
         uses: softprops/action-gh-release@v2
@@ -204,5 +237,10 @@ jobs:
             /home/runner/*.apk
             /home/runner/*.ipa
             /buildFiles/DELTASHIT.cia
+            /home/runner/DELTASHIT.wuhb
+            /home/runner/DELTASHIT-WUP.zip
+            /home/runner/DELTASHIT.dol
+            /home/runner/DELTASHIT.wad
+            /home/runner/DELTASHIT-wii.zip
             /home/runner/*.tar
             /home/runner/*.zip
