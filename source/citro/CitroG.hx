@@ -237,8 +237,14 @@ class CitroG {
 		if (substate != null) substate.close();
 		state.destroy();
 
-		if (save.flush()) FS.flushAndCommit();
+		if (save.flush()) {
+			#if !IS_3DSX
+			FS.flushAndCommit();
+			#end
+		}
+		#if !IS_3DSX
 		FS.exit();
+		#end
 
 		caches.clear();
 	}

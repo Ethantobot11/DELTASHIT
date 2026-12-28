@@ -50,7 +50,9 @@ class CitroSave {
 
 		try {
 			File.saveContent(savePath, Json.stringify(data));
+			#if !IS_3DSX
 			FS.flushAndCommit();
+			#end
 			return true;
 		} catch (e:Dynamic) {
 			trace("Failed to flush save: " + e);
@@ -67,7 +69,9 @@ class CitroSave {
 			if (FileSystem.exists(savePath)) {
 				FileSystem.deleteFile(savePath);
 			}
+			#if !IS_3DSX
 			FS.flushAndCommit();
+			#end
 			return true;
 		} catch (e:Dynamic) {
 			return false;
